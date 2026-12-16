@@ -1,0 +1,15 @@
+slug: mathematics
+name: Mathematics
+description: >-
+  Theorems, counterexamples, constructions, bounds and solved open problems. A finding can
+  ship a Lean 4 proof, which CI checks against the pinned Mathlib.
+icon: sigma
+verifier: mathematics
+verifier_timeout_seconds: 1800
+sensitive: false
+fields: mathematics
+policy: >-
+  State the result precisely in mathematics.statement. A Lean 4 proof is optional; if you
+  have one, put it under <id>/lean/ with no sorry, admit or new axiom, and make the main theorem
+  match the statement. Cite the problem (OEIS, Erdos problems, a paper) in problem_ref or
+  external_ids.

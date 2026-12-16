@@ -1,0 +1,16 @@
+---
+import type { Domain } from '../lib/registry';
+interface Props { d: Domain; name?: boolean }
+const { d, name = false } = Astro.props;
+---
+{d.policy && (
+  <div class:list={['policy', { sensitive: d.sensitive }]} role="note">
+    <span class="lbl"><span class="sq"></span>{name ? `${d.name} · ` : ''}{d.sensitive ? 'Policy · hard rule' : 'Policy'}</span>
+    <p>{d.policy}</p>
+  </div>
+)}
+<style>
+  .policy { padding: 26px var(--cell); }
+  .sensitive .sq { background: var(--red); }
+  p { margin: 12px 0 0; color: var(--ink-2); font-size: 0.92rem; line-height: 1.6; max-width: 70ch; }
+</style>

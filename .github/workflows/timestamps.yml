@@ -1,0 +1,53 @@
+# Independent timestamps (SPEC "Independent timestamps"). On every push to main, stamps each finding
+# and follow-up whose current SHA-256 has no proof yet; once a day, upgrades pending proofs with their
+# Bitcoin block attestation. Proofs are committed to timestamps/ by the GitHub Actions bot.
+#
+# This is the only workflow with write access to the repository. It runs on main only (push,
+# schedule, manual), never on pull requests, and only executes code already merged into main.
+name: Timestamps
+
+on:
+  push:
+    branches: [main]
+    paths: ["findings/**", "followups/**"]
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: timestamps
+  cancel-in-progress: false
+
+jobs:
+  timestamps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Stamp new or changed entries
+        if: github.event_name != 'schedule'
+        run: uv run verifiers/timestamps.py stamp
+
+      - name: Upgrade pending proofs
+        run: uv run verifiers/timestamps.py upgrade
+
+      - name: Commit proofs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add timestamps
+          if git diff --cached --quiet; then
+            echo "No new or upgraded proofs."
+            exit 0
+          fi
+          git commit -m "Add or upgrade OpenTimestamps proofs"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -1,0 +1,9 @@
+---
+import Icon from './Icon.astro';
+/** Copies the text of `target` (a CSS selector; textarea value or element text). */
+interface Props { target: string; label?: string; done?: string; class?: string; solid?: boolean; sm?: boolean; icon?: string }
+const { target, label = 'Copy', done = 'Copied', class: cls, solid, sm, icon = 'copy' } = Astro.props;
+---
+<button type="button" class:list={['btn', 'copy-btn', { line: !solid, sm }, cls]} data-copy={target} data-done={done} data-label={label}>
+  <span>{label}</span><Icon name={icon} />
+</button>

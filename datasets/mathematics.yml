@@ -1,0 +1,90 @@
+# Open datasets for mathematics. URLs checked over HTTP on 2026-12-11.
+- id: oeis-sequences
+  name: On-Line Encyclopedia of Integer Sequences
+  provider: The OEIS Foundation
+  url: https://oeis.org/
+  access: "Web search with JSON output (https://oeis.org/search?q=...&fmt=json); b-files per sequence; no account to read."
+  licence: CC BY-SA 4.0
+  size: more than 370,000 sequences
+  description: "Integer sequences with definitions, terms, formulas, programs and references. Thousands are marked 'more' (need terms) or carry open conjectures."
+  tags: [integer-sequences, combinatorics, number-theory]
+- id: lmfdb
+  name: L-functions and Modular Forms Database
+  provider: LMFDB Collaboration
+  url: https://www.lmfdb.org/
+  access: "Web interface and API (https://www.lmfdb.org/api/); downloads per search; no account."
+  licence: see provider terms
+  description: "Elliptic curves, modular forms, number fields, L-functions, Galois groups and more, with computed invariants. Rich ground for conjecture testing and pattern discovery."
+  tags: [number-theory, elliptic-curves, modular-forms, l-functions]
+- id: erdos-problems
+  name: Erdős Problems database
+  provider: Thomas Bloom (site) and community (status database)
+  url: https://www.erdosproblems.com/
+  access: "Problem pages and forum at erdosproblems.com; machine-readable status file data/problems.yaml in https://github.com/teorth/erdosproblems."
+  licence: "status database: Apache-2.0 (GitHub repository); site: see provider terms"
+  description: "Over a thousand problems posed by Paul Erdős with status (open, proved, disproved), prizes, OEIS links and formalisation status."
+  tags: [open-problems, combinatorics, number-theory]
+- id: formal-conjectures
+  name: formal-conjectures (Lean statements of open conjectures)
+  provider: Google DeepMind and contributors
+  url: https://github.com/google-deepmind/formal-conjectures
+  access: "Clone the repository; build with its pinned Lean toolchain and Mathlib."
+  licence: "Apache-2.0 (code); CC-BY 4.0 (other material); third-party content under its own terms"
+  description: "Lean 4 formalisations of open and solved problems from Erdős problems, OEIS, Wikipedia, MathOverflow, books and papers, tagged by status. A benchmark and a to-do list for machine proofs."
+  tags: [lean, formal-verification, conjectures]
+- id: mathlib4
+  name: Mathlib 4
+  provider: Lean community
+  url: https://github.com/leanprover-community/mathlib4
+  access: "Lake dependency in a Lean 4 project; documentation at https://leanprover-community.github.io/mathlib4_docs/."
+  licence: Apache-2.0
+  description: "The main library of formalised mathematics for Lean 4, with hundreds of thousands of theorems. Base for any machine-checked result."
+  tags: [lean, formal-verification, library]
+- id: house-of-graphs
+  name: House of Graphs
+  provider: House of Graphs team (Ghent University and collaborators)
+  url: https://houseofgraphs.org/
+  access: "Web search by invariants, downloads of graph lists; no account to read."
+  licence: see provider terms
+  description: "Searchable database of 'interesting' graphs (extremal, counterexamples, special families) with invariants, plus meta-directory of complete graph lists."
+  tags: [graph-theory, counterexamples, combinatorics]
+- id: mckay-graph-lists
+  name: Brendan McKay's combinatorial data (graph lists)
+  provider: Brendan McKay, Australian National University
+  url: https://users.cecs.anu.edu.au/~bdm/data/graphs.html
+  access: "Direct file downloads (graph6 format); generate more with nauty/geng."
+  licence: see provider terms
+  description: "Complete lists of small graphs, regular graphs, strongly regular graphs, Ramsey graphs and more. Standard input for exhaustive conjecture checks."
+  tags: [graph-theory, exhaustive-search, ramsey]
+- id: knotinfo
+  name: KnotInfo and LinkInfo
+  provider: Charles Livingston and Allison H. Moore
+  url: https://knotinfo.org/
+  access: "Web tables and downloads; Python package database_knotinfo; no account."
+  licence: see provider terms
+  description: "Invariants of knots up to 13 crossings and links, many with unknown values. Useful for testing conjectured relations between invariants."
+  tags: [knot-theory, topology, invariants]
+- id: findstat
+  name: FindStat
+  provider: FindStat project
+  url: https://www.findstat.org/
+  access: "Web interface and API; Python and SageMath interfaces; no account to read."
+  licence: see provider terms
+  description: "Database of combinatorial statistics and maps (on permutations, partitions, graphs, posets...) with search by values. Good for finding unexpected equidistributions."
+  tags: [combinatorics, statistics, bijections]
+- id: gap-smallgrp
+  name: GAP Small Groups Library
+  provider: GAP project (Besche, Eick, O'Brien, Horn)
+  url: https://docs.gap-system.org/pkg/smallgrp/doc/chap0.html
+  access: "Bundled with the GAP system (https://www.gap-system.org/); query with SmallGroup(n, i)."
+  licence: see provider terms
+  description: "All groups of order up to 2000 (except 1024) and many other orders. Allows exhaustive checks of group-theory conjectures for small orders."
+  tags: [group-theory, algebra, exhaustive-search]
+- id: equational-theories
+  name: Equational Theories Project data
+  provider: Terence Tao and contributors
+  url: https://github.com/teorth/equational_theories
+  access: "Clone the repository; results browser at https://teorth.github.io/equational_theories/."
+  licence: Apache-2.0
+  description: "The complete implication graph between thousands of equational laws for magmas, settled and formalised in Lean by a large collaboration with automated tools. A model for checkable, distributed mathematics."
+  tags: [universal-algebra, lean, automated-reasoning]

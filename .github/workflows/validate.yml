@@ -1,0 +1,82 @@
+# Checks every pull request: PR policy (one entry, no deletions, open-PR limit) and every changed
+# finding, follow-up or challenge (schema, common checks, domain verifier, advisory prior art).
+#
+# This workflow runs with a read-only token, also for pull requests from forks. It never posts
+# anything itself: it uploads the summary as an artifact, and pr-comment.yml (workflow_run, no
+# checkout of pull-request code) posts it as a comment. Untrusted code never sees a write token.
+name: Validate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: validate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  submission:
+    name: Submission checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Count open pull requests by the author
+        id: prs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          count=$(gh pr list --repo "$GITHUB_REPOSITORY" --author "$AUTHOR" --state open --limit 100 --json number --jq length || true)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Check policy and entries
+        env:
+          # Lean proofs are untrusted code: they are built only in lean-verify.yml (sandboxed container, no network).
+          SKIP_DOMAIN_VERIFIERS: mathematics
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          OPEN_PRS: ${{ steps.prs.outputs.count }}
+        run: |
+          mkdir -p report
+          args=(--base "$BASE_SHA" --head "$HEAD_SHA" --summary-out report/summary.md --json-out report/report.json)
+          if [ -n "$OPEN_PRS" ]; then args+=(--open-prs "$OPEN_PRS"); fi
+          set +e
+          uv run --project verifiers python verifiers/pr_policy.py "${args[@]}"
+          status=$?
+          set -e
+          [ -f report/summary.md ] && cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Record the pull request number
+        if: always()
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: mkdir -p report && echo "$PR_NUMBER" > report/pr-number.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-report
+          path: report/
+          retention-days: 7
+
+  tests:
+    name: Verifier tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --project verifiers pytest verifiers/tests -q

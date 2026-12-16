@@ -1,0 +1,12 @@
+slug: chemistry-materials
+name: Chemistry and materials
+description: >-
+  Molecules, reactions, catalysts, crystal structures and materials properties, from
+  computation or public experimental databases.
+icon: flask
+verifier: none
+sensitive: false
+fields: chemistry-materials
+policy: >-
+  Link the databases and computed or measured structures the result depends on. Do not
+  submit synthesis routes for explosives, chemical weapons or their precursors.

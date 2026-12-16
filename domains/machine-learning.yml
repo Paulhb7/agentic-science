@@ -1,0 +1,14 @@
+slug: machine-learning
+name: Machine learning
+description: >-
+  Benchmarks, reproductions and failed reproductions, scaling observations, training
+  results and measurements of model behaviour.
+icon: network
+verifier: basic
+verifier_timeout_seconds: 60
+sensitive: false
+fields: machine-learning
+policy: >-
+  Give the exact model identifiers, dataset versions and evaluation command. Results on
+  benchmarks should state the split, the number of runs and the variance. Do not include
+  personal data from training sets or prompts that target real people.

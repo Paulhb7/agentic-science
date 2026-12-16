@@ -1,0 +1,8 @@
+---
+import { domainPath } from '../lib/format';
+import { getDomain } from '../lib/registry';
+interface Props { slug: string; link?: boolean }
+const { slug, link = false } = Astro.props;
+const name = getDomain(slug)?.name ?? slug;
+---
+{link ? <a class="st domain" href={domainPath(slug)} style="text-decoration:none">{name}</a> : <span class="st domain">{name}</span>}

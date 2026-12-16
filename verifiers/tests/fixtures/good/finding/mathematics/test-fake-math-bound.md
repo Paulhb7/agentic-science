@@ -1,0 +1,45 @@
+---
+id: test-fake-math-bound
+title: "Test fixture: a fictional bound on a fictional sequence"
+summary: A made-up upper bound for a made-up sequence, used only to test the checker.
+claim: Every term of the fictional sequence F(n) is at most 2n + 1.
+domain: mathematics
+status: candidate
+discovered_at: 2026-11-20
+autonomy: human-agent
+autonomy_note: A fictional operator steered a fictional agent.
+authors:
+  - name: Test Operator
+agents:
+  - name: Test Agent
+    model: test-model-1
+methods:
+  - name: Fictional box search
+    role: finds the fictional signal
+    reference: https://example.org/fake-method-paper
+    developed_by: [Fictional Author]
+    year: 2001
+    maturity: established
+  - name: Fictional agent heuristic
+    agent_built: true
+    maturity: agent-built
+data:
+  - name: Example sequence table (fake)
+    url: https://example.org/sequence
+reproduce:
+  summary: Check the bound by hand for the first ten terms.
+prior_art:
+  searched: ["OEIS: fictional sequence"]
+mathematics:
+  statement: For all natural numbers n, F(n) <= 2n + 1.
+---
+This is a fictional entry written only to test the NAME checker. Nothing in it is a real observation or result, and every name, number and link is made up.
+
+## Method
+A made-up agent ran a made-up pipeline on a made-up archive.
+
+## Attempts to refute
+The fictional result was compared with a fictional null test and survived it.
+
+## Limitations
+Everything here is fake test data; it must never be copied into findings/.

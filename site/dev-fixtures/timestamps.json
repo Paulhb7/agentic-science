@@ -1,0 +1,4 @@
+{
+  "demo-toy-goldbach-below-100": { "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "status": "confirmed", "bitcoin_block": 900000, "block_time": "2026-12-01T19:02:00Z" },
+  "demo-faint-companion-example-star": { "sha256": "1111111111111111111111111111111111111111111111111111111111111111", "status": "pending" }
+}

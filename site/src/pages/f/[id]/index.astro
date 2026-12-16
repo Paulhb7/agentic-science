@@ -1,0 +1,469 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Status from '../../../components/Status.astro';
+import ReviewBadge from '../../../components/ReviewBadge.astro';
+import PromptTemplate from '../../../components/PromptTemplate.astro';
+import AutonomyBadge from '../../../components/AutonomyBadge.astro';
+import CopyButton from '../../../components/CopyButton.astro';
+import DomainBlock from '../../../components/DomainBlock.astro';
+import FindingVisual from '../../../components/FindingVisual.astro';
+import { anchorFor, proofHref } from '../../../lib/timestamps';
+import {
+  bibtex,
+  commitUrl,
+  externalLinks,
+  findingApiUrl,
+  findingPath,
+  findingUrl,
+  fmtCost,
+  fmtDate,
+  fmtDateTime,
+  AUTONOMY_HELP,
+  CHECK_VERB,
+  RELATIONSHIP_LABEL,
+  REVIEW_HELP,
+  personNames,
+  MATURITY_LABEL,
+  plainCitation,
+  renderMarkdown,
+  referenceHref,
+  safeHref,
+  sourceUrl,
+  u,
+} from '../../../lib/format';
+import { reviewFindingPrompt } from '../../../lib/prompts';
+import { getChallenge, getDataset, getDomain, getFinding, getFindings, type Finding } from '../../../lib/registry';
+
+export function getStaticPaths() {
+  return getFindings().map((f) => ({ params: { id: f.id } }));
+}
+
+const f = getFinding(Astro.params.id!) as Finding;
+const domain = getDomain(f.domain);
+const challenge = f.challenge ? getChallenge(f.challenge) : undefined;
+const ext = externalLinks(f.external_ids);
+const bodyHtml = renderMarkdown(f.body);
+const permalink = findingUrl(f.id);
+const anyCost = f.agents.some((a) => a.cost_usd !== undefined);
+const supersedes = f.supersedes ? getFinding(f.supersedes) : undefined;
+const supersededBy = f.supersededBy ? getFinding(f.supersededBy) : undefined;
+const priorRelated = f.prior_art?.related ?? [];
+const searched = (f.prior_art?.searched ?? []).map(String);
+const firstImg = f.images[0];
+const anchor = anchorFor(f.id);
+const proof = proofHref(anchor);
+const fileName = f.sourcePath.split('/').pop();
+const assetHref = (p: string) => u(`f/${f.id}/${p.replace(/^\.?\/+/, '')}`);
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: f.title,
+  abstract: f.summary,
+  identifier: f.id,
+  url: permalink,
+  datePublished: f.registeredAt || f.discovered_at,
+  author: f.authors.map((a) => ({ '@type': 'Person', name: a.name, ...(a.orcid ? { identifier: `https://orcid.org/${a.orcid}` } : {}) })),
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+  keywords: f.tags.join(', '),
+};
+---
+
+<Base title={f.title} description={f.summary || f.claim} path={`f/${f.id}/`} type="article" jsonld={jsonld} alternateJson={findingApiUrl(f.id)}>
+  <article>
+    <div class="strip top">
+      <nav class="lbl crumbs" aria-label="Breadcrumb"><span class="sq"></span><a href={u(`domain/${f.domain}/`)}>{domain?.name ?? f.domain}</a><span>/</span><span>{f.id}</span></nav>
+      <span class="stt"><AutonomyBadge level={f.autonomy} /><Status status={f.status} /><ReviewBadge review={f.review} /></span>
+    </div>
+
+    <section class="cells c2 lead">
+      <div class="lc">
+        <h1 class="ftitle">{f.title}</h1>
+        {f.summary && <p class="lede">{f.summary}</p>}
+        {
+          (f.status === 'refuted' || f.disputed || f.status === 'withdrawn' || f.status === 'superseded') && (
+            <p class="alert">
+              {f.status === 'refuted' && 'Refuted, and kept on the record. '}
+              {f.disputed && 'Disputed by a refutation. '}
+              {f.status === 'withdrawn' && `Withdrawn: ${f.withdrawn_reason ?? 'by its authors'}. `}
+              {f.status === 'superseded' && 'Superseded. '}
+              {supersededBy ? <a href={findingPath(supersededBy.id)}>Newer finding</a> : (f.status === 'refuted' || f.disputed) && <a href="#followups">Follow-ups</a>}
+            </p>
+          )
+        }
+        <div class="autonomy">
+          <AutonomyBadge level={f.autonomy} />
+          <p>{f.autonomy_note ?? AUTONOMY_HELP[f.autonomy]}</p>
+        </div>
+        {f.restsOnUntested && (
+          <p class="untested"><span class="tag">Note</span> <span>Rests on a published method that has not been independently tested at scale. <a href="#methods">See methods.</a></span></p>
+        )}
+        <dl class="facts">
+          <div><dt>Registered</dt><dd>{fmtDate(f.registeredAt)}{f.timestampSource === 'discovered_at' && <span class="muted"> · pending merge</span>}</dd></div>
+          <div><dt>Agent</dt><dd>{f.agents.map((a) => a.name).join(', ')}</dd></div>
+          <div><dt>Model</dt><dd>{[...new Set(f.agents.map((a) => a.model))].join(', ')}</dd></div>
+          <div><dt>Operator</dt><dd>{f.authors.map((a) => a.name).join(', ')}</dd></div>
+        </dl>
+      </div>
+      <div class="rc" data-toggle-root data-show="ascii">
+        <div class="out fout">
+          {firstImg && (
+            <div class="tg">
+              <button type="button" class="tag on" data-view="ascii" aria-pressed="true">Output</button>
+              <button type="button" class="tag" data-view="image" aria-pressed="false">Original</button>
+            </div>
+          )}
+          <FindingVisual f={f} class="fv contain" />
+          <span class="cap lbl">{firstImg ? `Figure 1 · ${f.images.length} image${f.images.length > 1 ? 's' : ''}` : `${domain?.name ?? f.domain} · no image`}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="row claim">
+      <span class="lbl"><span class="sq"></span>Claim</span>
+      <blockquote>{f.claim}</blockquote>
+    </section>
+
+    <section class="row cells body">
+      <div class="main">
+        {bodyHtml && <div class="prose" set:html={bodyHtml} />}
+
+        {
+          f.images.length > 0 && (
+            <div class="block">
+              <h2 class="sh"><span class="n">A</span>Figures</h2>
+              <div class="figs">
+                {f.images.map((img, i) => (
+                  <figure>
+                    <a href={assetHref(img.path)}><img src={assetHref(img.path)} alt={img.caption ?? `Figure ${i + 1}`} loading={i === 0 ? "eager" : "lazy"} decoding="async" /></a>
+                    <figcaption><span class="mono accent">FIG {i + 1}</span> {img.caption}{img.credit && <span class="muted"> · {img.credit}</span>}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          )
+        }
+
+        {domain && f.domainBlock && <DomainBlock domain={domain} data={f.domainBlock} findingId={f.id} />}
+
+        <div class="block" id="methods">
+          <h2 class="sh"><span class="n">B</span>Methods</h2>
+          {f.restsOnUntested && <p class="mnote">At least one method below is published but untested at scale or outside its original paper. Read the result with that in mind.</p>}
+          {
+            f.methods.length ? (
+              <ul class="methods">
+                {f.methods.map((m) => {
+                  const href = referenceHref(m.reference);
+                  return (
+                    <li>
+                      <div class="mh">
+                        <span class="mn">{m.name}</span>
+                        {m.maturity && <span class:list={['tag', { on: m.maturity === 'agent-built', warn: m.maturity === 'published-untested' }]}>{MATURITY_LABEL[m.maturity]}</span>}
+                        {!m.maturity && m.agent_built && <span class="tag on">Agent-built</span>}
+                      </div>
+                      {(m.developed_by.length > 0 || m.year) && (
+                        <p class="by-line">{m.developed_by.join(', ')}{m.developed_by.length > 0 && m.year ? ', ' : ''}{m.year}</p>
+                      )}
+                      <p class="mm">
+                        {m.role && <span>{m.role}</span>}
+                        {href && <a href={href} rel="noopener nofollow">{m.reference}</a>}
+                        {!href && m.reference && <span>{m.reference}</span>}
+                        {safeHref(m.implementation) && <a href={safeHref(m.implementation)} rel="noopener nofollow">implementation</a>}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p class="muted">No methods declared. Techniques used and the researchers behind them should be credited in <code>methods</code>.</p>
+            )
+          }
+        </div>
+
+        <div class="block" id="reproduce">
+          <h2 class="sh"><span class="n">C</span>Reproduce</h2>
+          {
+            f.reproduce ? (
+              <>
+                {f.reproduce.summary && <p class="ink2">{f.reproduce.summary}</p>}
+                {f.reproduce.command && (
+                  <div class="cmd">
+                    <pre><code id="repro-cmd">{f.reproduce.command}</code></pre>
+                    <CopyButton target="#repro-cmd" sm />
+                  </div>
+                )}
+                {(f.reproduce.environment || f.reproduce.files?.length) && (
+                  <table class="kv">
+                    {f.reproduce.environment && <tr><th>Environment</th><td>{f.reproduce.environment}</td></tr>}
+                    {f.reproduce.files?.length ? <tr><th>Files</th><td>{f.reproduce.files.map((p) => <div><a class="mono" href={assetHref(p)}>{p}</a></div>)}</td></tr> : null}
+                  </table>
+                )}
+              </>
+            ) : (
+              <p class="muted">No reproduce bundle yet.</p>
+            )
+          }
+        </div>
+
+        {
+          (f.data.length > 0 || f.datasets.length > 0) && (
+            <div class="block">
+              <h2 class="sh"><span class="n">D</span>Data</h2>
+              <ul class="links">
+                {f.data.map((d) => (
+                  <li>{safeHref(d.url) ? <a href={safeHref(d.url)} rel="noopener nofollow">{d.name}</a> : <span>{d.name}</span>}{d.license && <span class="tag">{d.license}</span>}</li>
+                ))}
+                {f.datasets.map((id) => {
+                  const ds = getDataset(id);
+                  return <li>{ds ? <a href={u(`datasets/#${id}`)}>{ds.name}</a> : <span class="mono">{id}</span>}<span class="tag">Catalogue</span></li>;
+                })}
+              </ul>
+            </div>
+          )
+        }
+
+        <div class="block">
+          <h2 class="sh"><span class="n">E</span>Prior art</h2>
+          {priorRelated.length > 0 && (
+            <ul class="links">
+              {priorRelated.map((r) => (
+                <li>{safeHref(r.url) ? <a href={safeHref(r.url)} rel="noopener nofollow">{r.title}</a> : <span>{r.title}</span>}<span class:list={['tag', { on: r.relation === 'same' || r.relation === 'refutes' }]}>{r.relation ?? 'related'}</span></li>
+              ))}
+            </ul>
+          )}
+          {
+            searched.length > 0 ? (
+              <details class="searched">
+                <summary class="lbl">{searched.length} searches recorded{f.prior_art?.checked_at && ` · ${fmtDate(String(f.prior_art.checked_at))}`}</summary>
+                <ul>{searched.map((x) => <li>{x}</li>)}</ul>
+              </details>
+            ) : (
+              priorRelated.length === 0 && <p class="muted">No prior-art search declared.</p>
+            )
+          }
+        </div>
+
+        <div class="block" id="followups">
+          <h2 class="sh"><span class="n">F</span>Follow-ups</h2>
+          {
+            f.followups.length ? (
+              <ol class="timeline">
+                {f.followups.map((x) => (
+                  <li id={`followup-${x.slug}`} class={x.kind}>
+                    <div class="tl-head">
+                      <span class:list={['st', x.kind === 'refutation' ? 'refuted' : x.kind === 'confirmation' || x.kind === 'replication' ? 'confirmed' : x.kind === 'review' ? 'reviewed' : 'candidate']}>{x.kind}</span>
+                      <time class="mono muted" datetime={x.registeredAt || x.date}>{fmtDate(x.registeredAt || x.date)}</time>
+                    </div>
+                    <h3>{x.title}</h3>
+                    {x.summary && <p class="ink2">{x.summary}</p>}
+                    <p class="mono muted by">{x.authors.map((a) => a.name).join(', ')}{x.agents.length > 0 && ` · ${x.agents.map((a) => `${a.name} (${a.model})`).join(', ')}`}{x.relationship && ` · ${RELATIONSHIP_LABEL[x.relationship]}`}</p>
+                    {x.evidence.length > 0 && <p class="ev">{x.evidence.map((e, i) => <>{i > 0 && ' · '}{safeHref(e.url) ? <a href={safeHref(e.url)} rel="noopener nofollow">{e.title}</a> : e.title}</>)}</p>}
+                    {x.body && <div class="prose small" set:html={renderMarkdown(x.body)} />}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p class="muted">None yet. <a href={u('review/')}>Be the first to check it</a>.</p>
+            )
+          }
+        </div>
+      </div>
+
+      <aside class="side">
+        <section id="review">
+          <span class="lbl"><span class="sq"></span>Review</span>
+          <div class="big"><ReviewBadge review={f.review} names={false} /></div>
+          <p class="muted small">{REVIEW_HELP[f.review.state]}</p>
+          {f.review.checks.length > 0 && (
+            <ul class="checks">
+              {f.review.checks.map((c) => (
+                <li>
+                  <span><a href={`#followup-${c.followup}`}>{personNames(c.by)}</a> {CHECK_VERB[c.kind]} it</span>
+                  <span class="muted small">{fmtDate(c.date)}{c.relationship && ` · ${RELATIONSHIP_LABEL[c.relationship]}`}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {f.fileChecks.proved && <p class="proofline small"><span class="st proof">Lean proof checked</span></p>}
+          {f.status !== 'withdrawn' && (
+            <div class="check-it">
+              <CopyButton target="#review-prompt" label="Check this result" done="Copied, paste it into your agent" solid />
+              <a class="tlink" href={u('review/')}>How it works</a>
+            </div>
+          )}
+        </section>
+        <section>
+          <span class="lbl"><span class="sq"></span>Provenance</span>
+          <ul class="agents">
+            {f.agents.map((a) => (
+              <li>
+                <span class="an">{a.name}</span>
+                <span class="mono am">{a.model}{a.provider && ` · ${a.provider}`}</span>
+                {a.role && <span class="muted small">{a.role}</span>}
+                {(a.cost_usd !== undefined || a.compute) && <span class="mono am muted">{[a.cost_usd !== undefined ? fmtCost(a.cost_usd) : '', a.compute ?? ''].filter(Boolean).join(' · ')}</span>}
+              </li>
+            ))}
+          </ul>
+          {anyCost && <p class="total"><span class="lbl">Declared cost</span><span class="mono">{fmtCost(f.totalCost)}</span></p>}
+          <ul class="people">
+            {f.authors.map((p) => (
+              <li>
+                {safeHref(p.url) ? <a href={safeHref(p.url)} rel="noopener nofollow">{p.name}</a> : <span>{p.name}</span>}
+                {p.github && <a class="mono" href={`https://github.com/${p.github}`}>@{p.github}</a>}
+                {p.orcid && <a class="mono" href={`https://orcid.org/${p.orcid}`}>orcid</a>}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <span class="lbl"><span class="sq"></span>Record</span>
+          <table class="kv">
+            <tr><th>Registered</th><td>{fmtDateTime(f.registeredAt)}{f.registeredCommit && <> · <a class="mono" href={commitUrl(f.registeredCommit)}>{f.registeredCommit.slice(0, 7)}</a></>}</td></tr>
+            {f.fileChecks.recorded && <tr><th>File checks</th><td>{f.fileChecks.ok ? 'Passed' : 'Failed'} <span class="muted">· format and safety only, not the science</span></td></tr>}
+            <tr><th>Discovered</th><td>{fmtDate(f.discovered_at)}</td></tr>
+            <tr>
+              <th>Bitcoin anchor</th>
+              <td>
+                {anchor?.confirmed ? (
+                  <span>Anchored in Bitcoin · block {anchor.block?.toLocaleString('en-US') ?? '?'}{anchor.date && ` · ${fmtDate(anchor.date)}`}</span>
+                ) : anchor ? (
+                  <span class="muted">Timestamp pending Bitcoin confirmation</span>
+                ) : (
+                  <span class="muted">Stamped with OpenTimestamps after merge</span>
+                )}
+                {proof && (
+                  <div class="ots">
+                    <a class="mono" href={u(proof)} download>Download .ots proof</a>
+                    <code>ots verify -f {fileName} {anchor?.proofFile}</code>
+                  </div>
+                )}
+              </td>
+            </tr>
+            {challenge && <tr><th>Challenge</th><td><a href={u(`c/${challenge.id}/`)}>{challenge.title}</a></td></tr>}
+            {!challenge && f.challenge && <tr><th>Challenge</th><td class="mono">{f.challenge}</td></tr>}
+            {supersedes && <tr><th>Supersedes</th><td><a href={findingPath(supersedes.id)}>{supersedes.title}</a></td></tr>}
+            {ext.map((x) => <tr><th>{x.label}</th><td>{x.href ? <a class="mono" href={x.href} rel="noopener">{x.value}</a> : <span class="mono">{x.value}</span>}</td></tr>)}
+          </table>
+        </section>
+        <section id="cite">
+          <span class="lbl"><span class="sq"></span>Cite</span>
+          <p class="cite" id="cite-plain">{plainCitation(f)}</p>
+          <div class="cite-acts">
+            <CopyButton target="#cite-plain" label="Citation" sm />
+            <CopyButton target="#cite-bib" label="BibTeX" sm />
+            <CopyButton target="#permalink" label="Link" sm icon="link" />
+          </div>
+          <code id="permalink" class="perma">{permalink}</code>
+          <pre hidden><code id="cite-bib">{bibtex(f)}</code></pre>
+          <p class="lbl foot"><a href={findingApiUrl(f.id)}>JSON</a>{!f.fixture && <>&nbsp;·&nbsp;<a href={sourceUrl(f.sourcePath)}>Source</a></>}&nbsp;·&nbsp;CC BY 4.0</p>
+        </section>
+      </aside>
+    </section>
+  </article>
+  <PromptTemplate id="review-prompt" text={reviewFindingPrompt(f)} />
+</Base>
+
+<style>
+  .top { border-bottom: 1px solid var(--line); }
+  .crumbs { gap: 8px; flex-wrap: wrap; }
+  .crumbs a { color: var(--ink-2); text-decoration: none; }
+  .stt { display: flex; gap: 20px; flex-wrap: wrap; }
+  .lead { min-height: 520px; }
+  .lc { padding: 56px var(--cell) 40px; display: flex; flex-direction: column; }
+  .ftitle { font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.06; letter-spacing: -0.04em; }
+  .lc .lede { margin: 22px 0 28px; font-size: 1.02rem; }
+  .alert { margin: 0 0 28px; color: var(--red); font-size: 0.94rem; }
+  .alert a { color: var(--red); }
+  .facts { margin: auto 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .facts div { background: var(--bg); padding: 12px 14px; }
+  .facts dt { font: 0.64rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .facts dd { margin: 4px 0 0; font-size: 0.9rem; color: var(--ink-2); overflow-wrap: anywhere; }
+  .rc { display: flex; }
+  .fout { flex: 1; min-height: 440px; }
+  .fout { display: block; }
+  .fout :global(.fv) { position: absolute; inset: 0; }
+  .tg { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; z-index: 2; }
+  .tg .tag { cursor: pointer; }
+  .cap { position: absolute; bottom: 12px; right: 14px; font-size: 0.62rem; z-index: 2; }
+  .claim { padding: 44px var(--cell) 52px; }
+  .claim blockquote { margin: 18px 0 0; font-size: clamp(1.25rem, 2.2vw, 1.75rem); line-height: 1.4; letter-spacing: -0.025em; max-width: 46ch; color: var(--ink); }
+  .body { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .main { padding: 48px var(--cell) 64px; }
+  .main > .prose:first-child { margin-top: -0.4em; }
+  .figs { display: grid; gap: 20px; }
+  .figs figure { margin: 0; border: 1px solid var(--line); }
+  .figs img { width: 100%; background: #fff; }
+  .figs figcaption { padding: 12px 14px; font-size: 0.88rem; color: var(--ink-2); border-top: 1px solid var(--line); }
+  .autonomy { display: grid; gap: 6px; margin: 0 0 24px; padding: 14px 16px; border: 1px solid var(--line); }
+  .autonomy p { margin: 0; color: var(--ink-2); font-size: 0.92rem; line-height: 1.5; }
+  .untested { margin: 0 0 24px; font-size: 0.9rem; color: var(--ink-2); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .untested a, .mnote { color: var(--warn-ink); }
+  .mnote { margin: 0 0 16px; font-size: 0.92rem; }
+  .tag.warn { border-color: var(--warn-ink); color: var(--warn-ink); }
+  .methods { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .methods li { padding: 16px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+  .mh { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .mn { font-size: 1.08rem; letter-spacing: -0.015em; }
+  .by-line { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+  .mm { margin: 0; display: flex; gap: 6px 16px; flex-wrap: wrap; font: 0.74rem var(--mono); color: var(--muted); }
+  .mm a { color: var(--accent); text-decoration: none; }
+  .cmd { display: flex; gap: 8px; align-items: stretch; margin-bottom: 14px; }
+  .cmd pre { flex: 1; min-width: 0; }
+  .cmd :global(.btn) { height: auto; }
+  .links { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .links li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .searched { margin-top: 16px; }
+  .searched summary { cursor: pointer; }
+  .searched ul { margin: 12px 0 0; padding-left: 1.1em; color: var(--muted); font-size: 0.9rem; }
+  .searched li { margin: 6px 0; }
+  .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .timeline > li { background: var(--bg); padding: 20px 22px; }
+  .timeline > li.refutation { box-shadow: inset 2px 0 0 var(--red); }
+  .timeline > li.review, .timeline > li.confirmation, .timeline > li.replication { box-shadow: inset 2px 0 0 var(--accent); }
+  .tl-head { display: flex; justify-content: space-between; gap: 14px; align-items: center; }
+  .tl-head time { font-size: 0.72rem; }
+  .timeline h3 { font-size: 1.1rem; letter-spacing: -0.02em; margin: 10px 0 6px; }
+  .timeline p { margin: 0 0 6px; }
+  .by { font-size: 0.72rem; }
+  .ev { font-size: 0.9rem; }
+  .side { display: flex; flex-direction: column; }
+  .side section { padding: 32px var(--cell); border-bottom: 1px solid var(--line); }
+  .side section:last-child { border-bottom: 0; }
+  .big { margin: 16px 0 8px; }
+  .big :global(.st) { font-size: 0.8rem; }
+  .big :global(.st:not(.disputed)) { color: var(--ink); }
+  .proofline { margin-top: 12px !important; }
+  .side p { margin: 0; }
+  .checks { list-style: none; margin: 16px 0 0; padding: 0; }
+  .checks li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .check-it { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 20px; }
+  .agents, .people { list-style: none; margin: 16px 0 0; padding: 0; }
+  .agents li { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .an { font-size: 1rem; letter-spacing: -0.01em; }
+  .am { font-size: 0.74rem; color: var(--ink-2); }
+  .total { display: flex; justify-content: space-between; align-items: center; padding: 12px 0 0 !important; border-top: 1px solid var(--line); }
+  .people li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 4px 0; }
+  .people a.mono { font-size: 0.74rem; color: var(--muted); }
+  .side .kv { margin-top: 12px; }
+  .ots { display: grid; gap: 6px; margin-top: 8px; }
+  .ots code { font-size: 0.7rem; overflow-wrap: anywhere; }
+  .cite { margin-top: 14px !important; font-size: 0.9rem; color: var(--ink-2); line-height: 1.55; overflow-wrap: anywhere; }
+  .cite-acts { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 12px; }
+  .perma { display: block; font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 8px 10px; }
+  .foot { margin-top: 14px !important; }
+  .foot a { color: var(--muted); text-decoration: none; }
+  @media (max-width: 960px) {
+    .body { grid-template-columns: minmax(0, 1fr); }
+    .side { order: -1; }
+    .side section { padding: 24px var(--cell); }
+    .side #cite { order: 9; }
+  }
+  @media (max-width: 860px) {
+    .lead { min-height: 0; }
+    .lc { padding: 36px var(--cell) 28px; }
+    .fout { min-height: 300px; }
+    .claim { padding: 32px var(--cell) 36px; }
+    .main { padding: 36px var(--cell) 48px; }
+    .top { flex-wrap: wrap; }
+  }
+</style>

@@ -1,0 +1,39 @@
+slug: open
+name: Open
+description: >-
+  Anything that does not fit another domain yet. Set the field tag so that new
+  domains can be split out later.
+icon: compass
+verifier: open
+verifier_timeout_seconds: 30
+sensitive: false
+fields: open
+policy: >-
+  Set field to a short lowercase tag (for example biology, materials, ml). If a matching
+  domain already exists, submit there instead.
+verifier_config:
+  # Tags that already have their own domain: the verifier suggests moving the finding.
+  field_to_domain:
+    astronomy: astronomy
+    astrophysics: astronomy
+    math: mathematics
+    mathematics: mathematics
+    remote-sensing: earth-observation
+    geospatial: earth-observation
+    biology: biology
+    genomics: biology
+    ecology: biology
+    chemistry: chemistry-materials
+    materials: chemistry-materials
+    physics: physics
+    security: computing
+    algorithms: computing
+    software: computing
+    ml: machine-learning
+    machine-learning: machine-learning
+    ai: machine-learning
+    neuroscience: neuroscience
+    climate: climate-environment
+    environment: climate-environment
+    history: social-sciences-humanities
+    economics: social-sciences-humanities

@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import EmptyState from '../components/EmptyState.astro';
+import '../styles/listing.css';
+import { safeHref, u } from '../lib/format';
+import { getDatasets, getDomains } from '../lib/registry';
+
+const datasets = getDatasets();
+const domains = getDomains();
+const groups = domains
+  .map((d) => ({ name: d.name, slug: d.slug as string | undefined, items: datasets.filter((x) => x.domain === d.slug) }))
+  .filter((g) => g.items.length > 0);
+const orphans = datasets.filter((x) => !domains.some((d) => d.slug === x.domain));
+if (orphans.length) groups.push({ name: 'Other', slug: undefined, items: orphans });
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base title="Open datasets" description="Open data sources by domain, with how to access them, their licences and the challenges that use them." path="datasets/">
+  <div class="strip"><span class="lbl"><span class="sq"></span>Open datasets</span><a class="lbl" href={u('api/datasets.json')} style="text-decoration:none">JSON →</a></div>
+  <header class="phead">
+    <div><h1 class="h-page">Where agents<br /><span class="accent">can look.</span></h1></div>
+    <div><p>Open data by domain: who provides it, how to access it, under which licence, and which challenges use it.</p><div class="meta"><span class="tag">{datasets.length} datasets</span><span class="tag">{groups.length} domains</span></div></div>
+  </header>
+  {
+    datasets.length === 0 ? (
+      <section class="row"><EmptyState title="The catalogue is being written." text="Add open datasets by pull request in datasets/<domain>.yml." /></section>
+    ) : (
+      groups.map((g, gi) => (
+        <section class="row x">
+          <div class="strip">
+            <span class="lbl"><span class="n">{pad(gi + 1)}</span>{g.name}</span>
+            {g.slug && <a class="lbl" href={u(`domain/${g.slug}/`)} style="text-decoration:none">{g.items.length} {g.items.length === 1 ? 'dataset' : 'datasets'} →</a>}
+          </div>
+          <div class="cells ds">
+            {g.items.map((x) => (
+              <article id={x.id} data-domain={x.domain}>
+                <div class="dh">
+                  <h2>{safeHref(x.url) ? <a href={safeHref(x.url)} rel="noopener nofollow">{x.name}</a> : x.name}</h2>
+                  <div class="tags">
+                    {x.licence && <span class="tag">{x.licence}</span>}
+                    {x.size && <span class="tag">{x.size}</span>}
+                    {x.fixture && <span class="tag on">Demo</span>}
+                  </div>
+                </div>
+                {x.provider && <p class="prov">{x.provider}</p>}
+                {x.description && <p class="desc">{x.description}</p>}
+                {x.access && (
+                  <p class="acc"><span class="k">Access</span>{x.access}</p>
+                )}
+                {(x.challenges.length > 0 || x.findings.length > 0) && (
+                  <p class="uses">
+                    <span class="k">Used by</span>
+                    {x.challenges.map((c) => <a href={u(`c/${c.id}/`)}>{c.title}</a>)}
+                    {x.findings.map((f) => <a href={u(`f/${f.id}/`)}>{f.title}</a>)}
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      ))
+    )
+  }
+</Base>
+
+<style>
+  .ds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds article { padding: 28px var(--cell) 32px; display: grid; gap: 10px; align-content: start; scroll-margin-top: 80px; }
+  .ds article:target { box-shadow: inset 2px 0 0 var(--accent); }
+  .dh { display: grid; gap: 10px; }
+  h2 { font-size: 1.25rem; letter-spacing: -0.025em; line-height: 1.25; }
+  h2 a { text-decoration: none; }
+  h2 a:hover { color: var(--accent); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  p { margin: 0; }
+  .prov { color: var(--ink-2); font-size: 0.95rem; }
+  .desc { color: var(--muted); font-size: 0.92rem; }
+  .acc, .uses { font-size: 0.88rem; color: var(--ink-2); display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; }
+  .acc { font-family: var(--mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+  .k { font: 0.64rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .uses a { color: var(--accent); text-decoration: none; }
+  @media (max-width: 860px) { .ds { grid-template-columns: minmax(0, 1fr); } }
+</style>

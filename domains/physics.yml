@@ -1,0 +1,9 @@
+slug: physics
+name: Physics
+description: >-
+  Particle physics, gravitational waves, condensed matter, plasma, optics and analyses of
+  open laboratory and collaboration data.
+icon: atom
+verifier: none
+sensitive: false
+fields: physics

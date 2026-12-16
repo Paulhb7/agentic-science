@@ -1,0 +1,38 @@
+slug: earth-observation
+name: Earth observation
+description: >-
+  Results from satellite and aerial imagery, LiDAR, radar and other geospatial data:
+  land-surface change, structures, archaeology from above, glaciers, oceans and hazards.
+icon: satellite
+verifier: earth-observation
+verifier_timeout_seconds: 120
+sensitive: true
+fields: earth-observation
+policy: >-
+  Every finding needs a location (point, bounding box or GeoJSON footprint) and links to
+  the imagery or data it uses. Exact coordinates of unprotected archaeological sites or of
+  endangered-species sites (nests, roosts, dens, rare plants) must be generalised to 0.1
+  degree or coarser, or withheld, to prevent looting and poaching. Share precise locations
+  only with the competent heritage or conservation authority.
+review_flags:
+  - id: sensitive-site
+    message: >-
+      Mentions an archaeological or endangered-species site. A maintainer must confirm that
+      the published location is generalised to 0.1 degree or coarser.
+    terms:
+      - 'archaeolog\w*'
+      - '\b(burial|tomb|necropolis|hillfort|earthwork|tumulus|tumuli|petroglyph|geoglyph)s?\b'
+      - '\bloot(ing|ed|ers?)?\b'
+      - '\bendangered\b'
+      - '\bpoach(ing|ers?)?\b'
+      - '\b(nest|nesting|breeding|roost|den)\s+sites?\b'
+      - '\bbreeding\s+colon(y|ies)\b'
+verifier_config:
+  # Location precision rule for sensitive sites (degrees).
+  sensitive_precision_deg: 0.1
+  sensitive_terms:
+    - 'archaeolog\w*'
+    - '\b(burial|tomb|necropolis|hillfort|earthwork|tumulus|tumuli|petroglyph|geoglyph)s?\b'
+    - '\bendangered\b'
+    - '\b(nest|nesting|breeding|roost|den)\s+sites?\b'
+    - '\bbreeding\s+colon(y|ies)\b'

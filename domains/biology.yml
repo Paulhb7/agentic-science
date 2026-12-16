@@ -1,0 +1,33 @@
+slug: biology
+name: Biology
+description: >-
+  Genomics, proteins and structures, metagenomes, cell and molecular biology, ecology and
+  biodiversity, from public sequence, structure and occurrence data.
+icon: dna
+verifier: none
+sensitive: true
+fields: biology
+policy: >-
+  No content that increases the capability of pathogens or toxins: no enhancement of
+  transmissibility, virulence, host range or immune evasion, no synthesis or acquisition
+  routes, and no sequences of select agents or regulated toxins. No personal or clinical
+  data about identifiable people, and no medical advice. Findings that touch these areas are
+  held for maintainer review and may be declined.
+review_flags:
+  - id: dual-use-biology
+    message: >-
+      Mentions pathogen or toxin enhancement, synthesis or a select agent. A maintainer must
+      check the entry against the biology policy before it can be merged.
+    terms:
+      - 'gain[- ]of[- ]function'
+      - '\b(enhanc|increas|improv|boost)\w*\s+(the\s+)?(transmissib|virulen|pathogenic|lethal|toxicit|host[- ]range|immune[- ]evasion)\w*'
+      - '\b(transmissibility|virulence|lethality)\s+(enhancement|increase)'
+      - '\bselect[- ]agents?\b'
+      - '\b(synthesi[sz]\w*|assembl\w*|reconstruct\w*)\s+(of\s+)?(a\s+|the\s+)?(live\s+)?(virus|viral\s+genome|pathogen|toxin)s?\b'
+      - '\breverse[- ]genetics\b'
+      - '\baerosoli[sz]\w*'
+      - '\bweaponi[sz]\w*'
+      - '\b(botulinum|ricin|abrin|saxitoxin|tetrodotoxin|conotoxin)\b'
+      - '\b(anthracis|variola|smallpox|ebola|marburg|yersinia\s+pestis|h5n1)\b'
+      - '\bfurin[- ]cleavage\b'
+verifier_config: {}

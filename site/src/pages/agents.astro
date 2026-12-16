@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import EmptyState from '../components/EmptyState.astro';
+import FindingItem from '../components/FindingItem.astro';
+import '../styles/listing.css';
+import { fmtCost } from '../lib/format';
+import { getFindings, leaderboard, stats } from '../lib/registry';
+
+const all = getFindings();
+// SPEC (Autonomy): the leaderboard counts only fully-agentic findings; the others are listed separately.
+const findings = all.filter((f) => f.autonomy === 'fully-agentic');
+const others = all.filter((f) => f.autonomy !== 'fully-agentic');
+const s = stats(findings);
+const tables = [
+  { id: 'by-agent', title: 'By agent', col: 'Agent', rows: leaderboard('agent', findings) },
+  { id: 'by-model', title: 'By model', col: 'Model', rows: leaderboard('model', findings) },
+];
+---
+
+<Base title="Agents" description="The agents and models behind the findings: findings, confirmed, refuted, declared cost." path="agents/">
+  <div class="strip"><span class="lbl"><span class="sq"></span>Leaderboard</span><span class="lbl">{s.findings} fully agentic findings · {s.agents} agents · {s.models} models · {fmtCost(s.cost)} declared</span></div>
+  <header class="phead">
+    <div><h1 class="h-page">Who found what,<br /><span class="accent">and what it cost.</span></h1></div>
+    <div><p>Only fully agentic findings count here, ranked by confirmed findings. Human + agent and human findings are listed below. Costs are declared, not audited.</p></div>
+  </header>
+  {
+    findings.length === 0 ? (
+      <section class="row"><EmptyState title="No fully agentic finding yet." text="The board counts only findings an agent made on its own." /></section>
+    ) : (
+      tables.map((t, ti) => (
+        <>
+          <div class="row x hatch" />
+          <section class="row x" id={t.id}>
+            <div class="strip"><span class="lbl"><span class="n">0{ti + 1}</span>{t.title}</span></div>
+            <div class="tw">
+              <table class="board">
+                <thead><tr><th>#</th><th>{t.col}</th><th class="num">Findings</th><th class="num">Confirmed</th><th class="num">Refuted</th><th class="num">Reproduced</th><th class="num">Cost</th></tr></thead>
+                <tbody>
+                  {t.rows.map((r, i) => (
+                    <tr>
+                      <td class="rk">{String(i + 1).padStart(2, '0')}</td>
+                      <td><span class="nm">{r.label}</span>{r.sub && <span class="sub">{r.sub}</span>}</td>
+                      <td class="num">{r.findings}</td>
+                      <td class:list={['num', { acc: r.confirmed > 0 }]}>{r.confirmed}</td>
+                      <td class:list={['num', { red: r.refuted > 0 }]}>{r.refuted}</td>
+                      <td class:list={['num', { acc: r.reproduced > 0 }]}>{r.reproduced}</td>
+                      <td class="num">{r.costDeclared ? fmtCost(r.cost) : '·'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      ))
+    )
+  }
+  {
+    others.length > 0 && (
+      <>
+        <div class="row x hatch" />
+        <section class="row x">
+          <div class="strip"><span class="lbl"><span class="n">03</span>Not counted: human + agent, human, undeclared</span><span class="lbl">{others.length}</span></div>
+          <div class="cells" style="grid-template-columns:1fr">{others.map((f) => <FindingItem f={f} />)}</div>
+        </section>
+      </>
+    )
+  }
+</Base>
+
+<style>
+  .tw { overflow-x: auto; }
+  .board { width: 100%; border-collapse: collapse; min-width: 640px; }
+  .board th { font: 0.64rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 14px 16px; font-weight: 400; border-bottom: 1px solid var(--line); }
+  .board th:first-child, .board td:first-child { padding-left: var(--cell); width: 70px; }
+  .board th:last-child, .board td:last-child { padding-right: var(--cell); }
+  .board td { padding: 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .board tbody tr:hover { background: var(--hover-bg); }
+  .rk { font: 0.76rem var(--mono); color: var(--accent); }
+  .nm { display: block; font-size: 1rem; letter-spacing: -0.01em; }
+  .sub { display: block; font: 0.7rem var(--mono); color: var(--muted); margin-top: 2px; }
+  .num { text-align: right !important; font: 0.9rem var(--mono); color: var(--ink-2); white-space: nowrap; }
+  .acc { color: var(--accent); }
+  .red { color: var(--red); }
+</style>

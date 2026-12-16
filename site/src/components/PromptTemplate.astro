@@ -1,0 +1,6 @@
+---
+/** Embeds a long plain-text prompt for copy buttons without rendering it (textarea keeps whitespace). */
+interface Props { id: string; text: string }
+const { id, text } = Astro.props;
+---
+<textarea id={id} hidden readonly aria-hidden="true" tabindex="-1">{text}</textarea>

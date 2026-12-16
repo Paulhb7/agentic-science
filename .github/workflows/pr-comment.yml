@@ -1,0 +1,59 @@
+# Posts the summary produced by validate.yml as one comment on the pull request, updated on
+# every push, and labels entries that need human review under a sensitive-domain policy.
+# Runs in the base repository context with a write token, so it never checks out or runs
+# pull-request code: it only reads the report artifact and treats it as untrusted text.
+name: Comment validation results
+
+on:
+  workflow_run:
+    workflows: [Validate]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: validation-report
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: report
+
+      - name: Post or update the summary comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          pr=$(head -c 12 report/pr-number.txt | tr -d '[:space:]')
+          case "$pr" in ''|*[!0-9]*) echo "Invalid pull request number in the artifact."; exit 1;; esac
+          # The artifact comes from untrusted code: only comment if the number matches this run.
+          actual=$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)
+          if [ "$actual" != "$RUN_HEAD_SHA" ]; then
+            echo "Pull request #$pr has moved on since this run; a newer run will comment."
+            exit 0
+          fi
+          if [ ! -s report/summary.md ]; then
+            printf '<!-- NAME-validate -->\n### NAME submission check\n\nThe checks could not produce a summary; see the workflow logs.\n' > report/summary.md
+          fi
+          head -c 60000 report/summary.md > body.md
+          id=$(gh api --paginate "repos/$REPO/issues/$pr/comments" \
+                 --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- NAME-validate -->"))) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@body.md > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$pr/comments" -F body=@body.md > /dev/null
+          fi
+          if [ -f report/report.json ] && jq -e '.needs_review == true' report/report.json > /dev/null; then
+            gh label create needs-human-review --repo "$REPO" --color B60205 \
+              --description "Sensitive-domain policy: a maintainer must review before merging" 2>/dev/null || true
+            gh pr edit "$pr" --repo "$REPO" --add-label needs-human-review
+          fi

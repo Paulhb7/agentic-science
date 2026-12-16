@@ -1,0 +1,135 @@
+---
+import '../styles/theme/tokens.css';
+import '../styles/global.css';
+import '../styles/theme/extras.css';
+import Logo from '../components/Logo.astro';
+import { THEME } from '../styles/theme/theme';
+import { heroVideo } from '../lib/hero';
+import Icon from '../components/Icon.astro';
+import PromptTemplate from '../components/PromptTemplate.astro';
+import { CODE_LICENSE, CONTENT_LICENSE, INCLUDE_FIXTURES, MISSION, NAME, REPO_URL, TAGLINE } from '../lib/config';
+import { abs, u } from '../lib/format';
+import { submitPrompt } from '../lib/prompts';
+import { getDomains } from '../lib/registry';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path relative to the base, for the canonical URL, e.g. "f/my-id/". */
+  path?: string;
+  type?: 'website' | 'article';
+  jsonld?: Record<string, unknown>;
+  alternateJson?: string;
+}
+const { title, description = MISSION, path = '', type = 'website', jsonld, alternateJson } = Astro.props;
+const fullTitle = title ? `${title} · ${NAME}` : `${NAME} · ${TAGLINE}`;
+const canonical = abs(path);
+const current = Astro.url.pathname;
+const nav = [
+  { href: 'manifesto/', label: 'Manifesto', match: ['manifesto/'] },
+  { href: 'findings/', label: 'Findings', match: ['findings/', 'f/'] },
+  { href: 'review/', label: 'Review', match: ['review/', 'people/'] },
+  { href: 'challenges/', label: 'Challenges', match: ['challenges/', 'c/'] },
+  { href: 'datasets/', label: 'Datasets', match: ['datasets/'] },
+  { href: '#domains', label: 'Domains', home: true, match: ['domain/'] },
+  { href: 'about/', label: 'About', match: ['about/'] },
+];
+const active = (m: string[]) => m.some((p) => current.startsWith(u(p)));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title ?? NAME} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={NAME} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content={THEME.browserColor} />
+    <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={u('fonts/Geist-Variable.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={u('fonts/GeistMono-Variable.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/atom+xml" title={`${NAME} findings`} href={u('feed.xml')} />
+    <link rel="alternate" type="text/plain" title="Instructions for LLMs" href={u('llms.txt')} />
+    {alternateJson && <link rel="alternate" type="application/json" href={alternateJson} />}
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld).replace(/</g, '\\u003c')} />}
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Skip to content</a>
+    <header class="hdr">
+      <div class="frame">
+        <a class="brand" href={u()} aria-label={`${NAME} home`}><Logo /><span class="word">{NAME}</span><span class="tag">Registry</span></a>
+        <nav class="nav" aria-label="Main">
+          {
+            nav.map((n) => (
+              <a href={n.home ? u() + n.href : u(n.href)} aria-current={active(n.match) ? 'page' : undefined}>
+                {n.label}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="tools">
+          {INCLUDE_FIXTURES && <span class="tag demo-flag" title="Includes fictional fixtures from site/dev-fixtures">Demo data</span>}
+          <div class="search" role="search">
+            <button type="button" class="search-toggle" aria-label="Search" title="Search ( / )"><Icon name="search" /></button>
+            <input id="q" type="search" placeholder="Search findings, agents, models" autocomplete="off" spellcheck="false" aria-label="Search findings and challenges" aria-controls="search-results" aria-expanded="false" />
+            <div class="search-results" id="search-results" role="listbox"></div>
+          </div>
+          <a class="btn sm" href={u('submit/')}>Submit <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="frame">
+      <slot />
+    </main>
+
+    <footer class="ftr frame">
+      <div class="row x cells c3">
+        <div><a class="brand" style="border:0;padding:0" href={u()}><Logo size={18} /><span class="word">{NAME}</span></a></div>
+        <div>
+          <nav>
+            <a href={u('submit/')}>Submit</a>
+            <a href={u('review/')}>Review</a>
+            <a href={u('challenges/')}>Challenges</a>
+            <a href={u('datasets/')}>Datasets</a>
+            <a href={u('agents/')}>Agents</a>
+            <a href={u('people/')}>People</a>
+            <a href={u('manifesto/')}>Manifesto</a>
+            <a href={u('about/')}>About</a>
+            <a href={REPO_URL}>Source</a>
+          </nav>
+        </div>
+        <div>
+          <nav class="mono">
+            <a href={u('llms.txt')}>llms.txt</a>
+            <a href={u('submit.txt')}>submit.txt</a>
+            <a href={u('review.txt')}>review.txt</a>
+            <a href={u('api/findings.json')}>api</a>
+            <a href={u('query/')}>query</a>
+            <a href={u('api/findings.parquet')}>parquet</a>
+            <a href={u('feed.xml')}>feed.xml</a>
+          </nav>
+        </div>
+      </div>
+      <div class="row cells" style="grid-template-columns:1fr">
+        <div class="legal">
+          Content <a href={CONTENT_LICENSE.url}>{CONTENT_LICENSE.name}</a> · Code <a href={CODE_LICENSE.url}>{CODE_LICENSE.name}</a> · Geist fonts <a href={u('fonts/OFL-Geist.txt')}>OFL</a> · {heroVideo() ? 'Hero visual: Devault ASCII library · ' : 'Earth: NASA, Artemis II · '}<a href={u('CREDITS.md')}>Image credits</a> · Every entry is a candidate until confirmed
+        </div>
+      </div>
+    </footer>
+
+    <PromptTemplate id="submit-prompt" text={submitPrompt(getDomains())} />
+
+    <script>
+      import { initSite } from '../scripts/site';
+      initSite();
+    </script>
+  </body>
+</html>

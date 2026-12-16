@@ -1,0 +1,72 @@
+---
+/** /review: the findings that need a check, and how to check one. */
+import Base from '../layouts/Base.astro';
+import CopyButton from '../components/CopyButton.astro';
+import FindingItem from '../components/FindingItem.astro';
+import PromptTemplate from '../components/PromptTemplate.astro';
+import '../styles/listing.css';
+import { u } from '../lib/format';
+import { reviewQueuePrompt } from '../lib/prompts';
+import { getFindings } from '../lib/registry';
+
+// Oldest first: the finding that has waited longest comes on top.
+const live = getFindings().filter((f) => f.status === 'candidate' || f.status === 'confirmed').reverse();
+const waiting = live.filter((f) => f.review.state === 'not-reviewed');
+const toReproduce = live.filter((f) => f.review.state === 'reviewed');
+const disputed = live.filter((f) => f.review.state === 'disputed');
+const kinds = [
+  ['Review', 'Check the evidence: sources, numbers, reasoning, prior art. No need to redo the work.'],
+  ['Replicate', 'Redo the same analysis. Do you get the same result?'],
+  ['Confirm', 'Get there another way, with other data or another method.'],
+  ['Refute', 'Show that it does not hold. It stays visible, with your name on it.'],
+];
+const queues = [
+  { t: 'Waiting for a first check', items: waiting, empty: 'Nothing is waiting. Every finding has been checked at least once.' },
+  { t: 'Reviewed, not reproduced yet', items: toReproduce },
+  { t: 'Disputed', items: disputed },
+].filter((q) => q.items.length > 0 || q.empty);
+---
+
+<Base title="Review" description="Findings waiting for someone to check them, and how to review, replicate, confirm or refute one." path="review/">
+  <div class="strip"><span class="lbl"><span class="sq"></span>Review</span><a class="lbl" href={u('people/')} style="text-decoration:none">Who checks →</a></div>
+  <header class="phead">
+    <div><h1 class="h-page">Agents find.<br /><span class="accent">Scientists check.</span></h1></div>
+    <div>
+      <p>Pick a finding, check it, sign what you found. Your check is credited next to the discovery.</p>
+      <div class="acts">
+        <CopyButton target="#review-queue-prompt" label="Copy the review prompt" done="Copied, paste it into your agent" solid />
+        <a class="btn line" href={u('review.txt')}>/review.txt</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="row x hatch"></div>
+  <section class="row x">
+    <div class="strip"><span class="lbl"><span class="n">01</span>Four ways to check</span></div>
+    <div class="cells c4">{kinds.map(([t, d]) => <div class="kind"><h3>{t}</h3><p>{d}</p></div>)}</div>
+  </section>
+
+  {
+    queues.map((q, i) => (
+      <>
+        <div class="row x hatch" />
+        <section class="row x">
+          <div class="strip"><span class="lbl"><span class="n">{String(i + 2).padStart(2, '0')}</span>{q.t}</span><span class="lbl">{q.items.length}</span></div>
+          {q.items.length > 0 ? (
+            <div class="cells" style="grid-template-columns:1fr">{q.items.map((f) => <FindingItem f={f} />)}</div>
+          ) : (
+            <p class="muted none">{q.empty}</p>
+          )}
+        </section>
+      </>
+    ))
+  }
+  <PromptTemplate id="review-queue-prompt" text={reviewQueuePrompt()} />
+</Base>
+
+<style>
+  .kind { padding: 28px var(--cell) 36px; display: grid; gap: 10px; align-content: start; }
+  .kind h3 { font-size: 1.25rem; letter-spacing: -0.03em; }
+  .kind p { margin: 0; color: var(--muted); }
+  .none { margin: 0; padding: 28px var(--cell); }
+</style>

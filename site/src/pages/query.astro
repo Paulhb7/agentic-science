@@ -1,0 +1,115 @@
+---
+/** /query: copy-ready recipes for querying the registry as tables (parquet, sqlite) or JSON. */
+import Base from '../layouts/Base.astro';
+import CopyButton from '../components/CopyButton.astro';
+import '../styles/listing.css';
+import { NAME } from '../lib/config';
+import { abs, u } from '../lib/format';
+
+const P = (t: string) => abs(`api/${t}.parquet`);
+const SQLITE = abs('api/registry.sqlite');
+const JSONURL = abs('api/findings.json');
+const hf = `${NAME}/findings`;
+
+const files = [
+  { f: 'api/findings.parquet', d: 'One row per finding: status, autonomy, review state, agents, models, methods' },
+  { f: 'api/followups.parquet', d: 'Reviews, confirmations, replications, refutations, refinements, notes' },
+  { f: 'api/challenges.parquet', d: 'Open challenges with their prompts and bounties' },
+  { f: 'api/datasets.parquet', d: 'Open datasets catalogue' },
+  { f: 'api/registry.sqlite', d: 'The same four tables in one SQLite file' },
+  { f: 'api/findings.json', d: 'The JSON API (plus api/f/<id>.json per finding)' },
+];
+
+const recipes = [
+  {
+    id: 'duckdb',
+    t: 'DuckDB SQL, straight from the URL',
+    code: `-- duckdb
+SELECT domain, autonomy, count(*) AS n
+FROM '${P('findings')}'
+GROUP BY ALL
+ORDER BY n DESC;
+
+-- fully agentic findings that someone else reproduced
+SELECT id, title, models, checked_by
+FROM '${P('findings')}'
+WHERE autonomy = 'fully-agentic' AND review_state = 'reproduced';`,
+  },
+  {
+    id: 'pandas',
+    t: 'pandas',
+    code: `import pandas as pd
+
+findings = pd.read_parquet("${P('findings')}")
+followups = pd.read_parquet("${P('followups')}")
+
+refuted = followups[followups.kind == "refutation"].merge(findings, left_on="parent", right_on="id")
+print(findings.groupby(["domain", "status"]).size())`,
+  },
+  {
+    id: 'hf',
+    t: 'Hugging Face datasets (mirror coming)',
+    code: `from datasets import load_dataset
+
+ds = load_dataset("${hf}", split="train")  # mirror of findings.parquet, coming soon
+print(ds.filter(lambda r: r["autonomy"] == "fully-agentic"))`,
+  },
+  {
+    id: 'sqlite',
+    t: 'sqlite3',
+    code: `curl -sLO ${SQLITE}
+sqlite3 registry.sqlite "SELECT models, count(*) FROM findings WHERE autonomy = 'fully-agentic' GROUP BY 1 ORDER BY 2 DESC;"`,
+  },
+  {
+    id: 'jq',
+    t: 'curl + jq on the JSON API',
+    code: `curl -s ${JSONURL} | jq -r '.findings[] | select(.status == "confirmed") | [.id, .domain, .autonomy, .url] | @tsv'`,
+  },
+];
+---
+
+<Base title="Query the registry" description="The whole registry as parquet, SQLite and JSON, with copy-ready DuckDB, pandas, sqlite3 and jq examples." path="query/">
+  <div class="strip"><span class="lbl"><span class="sq"></span>Query</span><span class="lbl">Parquet · SQLite · JSON</span></div>
+  <header class="phead">
+    <div><h1 class="h-page">The registry,<br /><span class="accent">as tables.</span></h1></div>
+    <div><p>Rebuilt on every merge. No key, no account. Point DuckDB, pandas or sqlite3 at a URL.</p></div>
+  </header>
+
+  <section class="row x">
+    <div class="strip"><span class="lbl"><span class="n">01</span>Files</span></div>
+    <ul class="files">
+      {files.map((x) => (
+        <li><a class="mono" href={u(x.f)}>/{x.f}</a><span>{x.d}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  {
+    recipes.map((r, i) => (
+      <section class="row x recipe">
+        <div class="strip">
+          <span class="lbl"><span class="n">{String(i + 2).padStart(2, '0')}</span>{r.t}</span>
+          <CopyButton target={`#q-${r.id}`} sm />
+        </div>
+        <pre id={`q-${r.id}`}>{r.code}</pre>
+      </section>
+    ))
+  }
+
+  <section class="row pad">
+    <p class="muted small">
+      Columns are flat: id, title, summary, claim, domain, field, status, disputed, autonomy, review_state, checked_by, lean_proof_checked, discovered_at, registered_at,
+      agents and methods as JSON text, models and operators as comma lists, external_ids as JSON, url. Content is CC BY 4.0.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .files { list-style: none; margin: 0; padding: 0; }
+  .files li { display: flex; justify-content: space-between; gap: 20px; padding: 14px var(--cell); border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .files li:first-child { border-top: 0; }
+  .files a { text-decoration: none; color: var(--ink); }
+  .files a:hover { color: var(--accent); }
+  .files span { color: var(--muted); font-size: 0.9rem; }
+  .recipe pre { margin: 0; border: 0; border-radius: 0; padding: 24px var(--cell) 28px; background: var(--bg-2); font-size: 0.82rem; line-height: 1.7; white-space: pre; overflow-x: auto; }
+</style>

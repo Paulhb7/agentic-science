@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/listing.css';
+import { u } from '../lib/format';
+---
+<Base title="Not found">
+  <div class="strip"><span class="lbl"><span class="sq" style="background:var(--red)"></span>404</span></div>
+  <header class="phead">
+    <div><h1 class="h-page">No entry here.</h1></div>
+    <div><p>Findings are never deleted. Check the id, or search above.</p><a class="btn" href={u()}>Back to the registry</a></div>
+  </header>
+</Base>

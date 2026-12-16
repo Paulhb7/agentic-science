@@ -1,0 +1,106 @@
+# Open datasets for machine learning. URLs checked over HTTP on 2026-12-11. Respect canary strings and gating terms.
+- id: hf-hub
+  name: Hugging Face Hub (datasets and models)
+  provider: Hugging Face
+  url: https://huggingface.co/datasets
+  access: "Python datasets and huggingface_hub; Hub API (https://huggingface.co/api/datasets); no account for public repos."
+  licence: per repository (see each card)
+  description: "Hundreds of thousands of datasets and models with cards and metadata. Meta-science on documentation, licences, contamination and evaluation."
+  tags: [datasets, models, meta-science]
+- id: openml
+  name: OpenML
+  provider: OpenML foundation
+  url: https://www.openml.org/
+  access: "REST API (e.g. https://www.openml.org/api/v1/json/data/61); Python openml; no account to read."
+  licence: per dataset (see provider terms)
+  description: "Tabular datasets, tasks and millions of logged runs of ML pipelines. Benchmark audits and meta-learning."
+  tags: [tabular, benchmarks, meta-learning]
+- id: open-llm-leaderboard
+  name: Open LLM Leaderboard archive (contents and results)
+  provider: Hugging Face
+  url: https://huggingface.co/datasets/open-llm-leaderboard/contents
+  access: "Hugging Face datasets open-llm-leaderboard/contents and open-llm-leaderboard/results; no account."
+  licence: see provider terms
+  description: "Standardised evaluation results of thousands of open models on the same benchmarks. Contamination signals, benchmark saturation and model-merging effects."
+  tags: [llm, evaluation, leaderboard]
+- id: swe-bench-verified
+  name: SWE-bench Verified
+  provider: Princeton NLP and OpenAI
+  url: https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified
+  access: "Hugging Face dataset; evaluation harness in the SWE-bench repository."
+  licence: see provider terms
+  description: "Human-validated GitHub issues with tests for evaluating coding agents. Audits of task validity, leakage and test adequacy."
+  tags: [coding-agents, benchmarks, software]
+- id: fineweb
+  name: FineWeb
+  provider: Hugging Face
+  url: https://huggingface.co/datasets/HuggingFaceFW/fineweb
+  access: "Hugging Face dataset (streaming recommended); no account."
+  licence: odc-by
+  size: about 15 trillion tokens
+  description: "Large cleaned web corpus from Common Crawl used for LLM pretraining. Searching it for benchmark items is a direct contamination test."
+  tags: [pretraining, web-corpus, contamination]
+- id: common-crawl
+  name: Common Crawl
+  provider: Common Crawl Foundation
+  url: https://commoncrawl.org/
+  access: "Public S3 and HTTP (https://data.commoncrawl.org/), URL index API; no account."
+  licence: see provider terms
+  description: "Petabytes of web crawl data since 2008. Provenance of training data and dating when a text first appeared online."
+  tags: [web-corpus, provenance]
+- id: lmarena-preferences
+  name: LMArena human preference data
+  provider: LMArena
+  url: https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k
+  access: "Hugging Face dataset (also arena-human-preference-55k); no account."
+  licence: cc-by-4.0
+  description: "Pairwise human votes between LLM answers to real prompts. Rater biases, style effects and ranking robustness."
+  tags: [llm, human-preferences, evaluation]
+- id: gsm8k
+  name: GSM8K grade-school math
+  provider: OpenAI
+  url: https://huggingface.co/datasets/openai/gsm8k
+  access: "Hugging Face dataset; no account."
+  licence: mit
+  description: "8,500 grade-school math word problems with worked solutions. Classic reasoning benchmark and contamination case study."
+  tags: [math-reasoning, benchmarks, llm]
+- id: gsm-symbolic
+  name: GSM-Symbolic
+  provider: Apple
+  url: https://huggingface.co/datasets/apple/GSM-Symbolic
+  access: "Hugging Face dataset; fields link each variant to its GSM8K original (original_id). Contains a canary string: do not train on it."
+  licence: cc-by-nc-nd-4.0
+  description: "Template-generated variants of GSM8K test problems with new names and numbers. Paired tests of memorisation versus reasoning."
+  tags: [math-reasoning, robustness, contamination]
+- id: mmlu-benchmark
+  name: MMLU
+  provider: Hendrycks et al. (CAIS)
+  url: https://huggingface.co/datasets/cais/mmlu
+  access: "Hugging Face dataset; no account."
+  licence: mit
+  description: "Multiple-choice questions across 57 subjects. Known label errors (see MMLU-Redux); still widely reported."
+  tags: [knowledge, benchmarks, label-errors]
+- id: gpqa-benchmark
+  name: GPQA
+  provider: Rein et al.
+  url: https://huggingface.co/datasets/Idavidrein/gpqa
+  access: "Hugging Face dataset behind an automatic access agreement; do not post examples publicly."
+  licence: cc-by-4.0
+  description: "Graduate-level, 'Google-proof' science multiple-choice questions. Ceiling effects, answer-order bias and contamination."
+  tags: [science-qa, benchmarks, llm]
+- id: paperswithcode-archive
+  name: Papers with Code data archive
+  provider: Papers with Code (Meta AI), archived
+  url: https://github.com/paperswithcode/paperswithcode-data
+  access: "JSON dumps linked from the GitHub repository (the website closed in 2025)."
+  licence: see provider terms
+  description: "Links between papers, code, tasks, datasets and reported results up to the archive date. Meta-analyses of reported benchmark progress and reproducibility."
+  tags: [meta-science, leaderboards, reproducibility]
+- id: openreview-api
+  name: OpenReview API (reviews and submissions)
+  provider: OpenReview
+  url: https://docs.openreview.net/
+  access: "Python openreview-py client against api2.openreview.net; public venues readable without account (rate-limited)."
+  licence: see provider terms
+  description: "Public submissions, reviews and decisions of major ML conferences. Peer-review meta-science (no profiling of individual reviewers)."
+  tags: [peer-review, meta-science]

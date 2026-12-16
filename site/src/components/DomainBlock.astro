@@ -1,0 +1,173 @@
+---
+/**
+ * Domain-specific frontmatter block. Astronomy and mathematics get dedicated layouts;
+ * any other domain is rendered as a generic key/value table.
+ */
+import { safeHref, u } from '../lib/format';
+import type { Domain } from '../lib/registry';
+
+interface Props {
+  domain: Domain;
+  data: Record<string, unknown>;
+  findingId: string;
+}
+const { domain, data, findingId } = Astro.props;
+const kind = domain.fields === 'astronomy' || domain.slug === 'astronomy' ? 'astronomy' : domain.fields === 'mathematics' || domain.slug === 'mathematics' ? 'mathematics' : 'generic';
+
+const n = (v: unknown) => (v === null || v === undefined || v === '' ? undefined : Number(v));
+const fmtVal = (v: unknown): string => {
+  if (v === null || v === undefined) return '';
+  if (Array.isArray(v)) return v.map(fmtVal).join(', ');
+  if (typeof v === 'object') return Object.entries(v as Record<string, unknown>).map(([k, x]) => `${k}: ${fmtVal(x)}`).join('; ');
+  return String(v);
+};
+
+// Astronomy helpers
+const ra = n(data.ra_deg);
+const dec = n(data.dec_deg);
+function sexa(deg: number, hours: boolean) {
+  const sign = deg < 0 ? '-' : hours ? '' : '+';
+  let v = Math.abs(hours ? deg / 15 : deg);
+  const a = Math.floor(v);
+  v = (v - a) * 60;
+  const b = Math.floor(v);
+  const c = (v - b) * 60;
+  const pad = (x: number) => String(x).padStart(2, '0');
+  return `${sign}${pad(a)}${hours ? 'h' : '°'} ${pad(b)}${hours ? 'm' : '′'} ${c.toFixed(hours ? 2 : 1).padStart(hours ? 5 : 4, '0')}${hours ? 's' : '″'}`;
+}
+const hasCoords = ra !== undefined && dec !== undefined && Number.isFinite(ra) && Number.isFinite(dec);
+const simbad = hasCoords ? `https://simbad.cds.unistra.fr/simbad/sim-coo?Coord=${ra}%20${dec}&Radius=10&Radius.unit=arcsec` : undefined;
+const aladin = hasCoords ? `https://aladin.cds.unistra.fr/AladinLite/?target=${ra}%20${dec}&fov=0.1` : undefined;
+
+// Mathematics helpers
+const lean = (data.lean && typeof data.lean === 'object' ? data.lean : undefined) as Record<string, unknown> | undefined;
+const leanFiles = Array.isArray(lean?.files) ? (lean!.files as unknown[]).map(String) : [];
+---
+
+{
+  kind === 'astronomy' && (
+    <section class="block dblock">
+      <h2 class="sh"><span class="n">◎</span>Sky position</h2>
+      <div class="astro">
+        {hasCoords && (
+          <div class="coords">
+            <div>
+              <span class="lbl">RA</span>
+              <span class="val mono">{sexa(ra!, true)}</span>
+              <span class="deg mono">{ra!.toFixed(5)}°</span>
+            </div>
+            <div>
+              <span class="lbl">Dec</span>
+              <span class="val mono">{sexa(dec!, false)}</span>
+              <span class="deg mono">{dec!.toFixed(5)}°</span>
+            </div>
+          </div>
+        )}
+        <table class="kv">
+          {data.object_type !== undefined && (<tr><th>Object type</th><td class="mono">{String(data.object_type)}</td></tr>)}
+          {data.epoch !== undefined && (<tr><th>Epoch</th><td class="mono">{String(data.epoch)}</td></tr>)}
+          {Array.isArray(data.catalogs) && data.catalogs.length > 0 && (
+            <tr><th>Catalogues</th><td>{(data.catalogs as unknown[]).map(String).join(' · ')}</td></tr>
+          )}
+          {Object.entries(data)
+            .filter(([k]) => !['ra_deg', 'dec_deg', 'object_type', 'epoch', 'catalogs'].includes(k))
+            .map(([k, v]) => (<tr><th>{k.replace(/_/g, ' ')}</th><td>{fmtVal(v)}</td></tr>))}
+          {hasCoords && (
+            <tr>
+              <th>Look up</th>
+              <td>
+                <a href={simbad} rel="noopener">SIMBAD (10″)</a> · <a href={aladin} rel="noopener">Aladin Lite</a>
+              </td>
+            </tr>
+          )}
+        </table>
+      </div>
+    </section>
+  )
+}
+
+{
+  kind === 'mathematics' && (
+    <section class="block dblock">
+      <h2 class="sh"><span class="n">∀</span>Formal statement</h2>
+      {typeof data.statement === 'string' && (
+        <pre class="statement"><code>{data.statement}</code></pre>
+      )}
+      <table class="kv">
+        {data.problem_ref !== undefined && (<tr><th>Problem</th><td>{String(data.problem_ref)}</td></tr>)}
+        {lean?.main_theorem !== undefined && (<tr><th>Main theorem</th><td class="mono">{String(lean.main_theorem)}</td></tr>)}
+        {lean?.toolchain !== undefined && (<tr><th>Lean toolchain</th><td class="mono">{String(lean.toolchain)}</td></tr>)}
+        {lean?.mathlib_rev !== undefined && (<tr><th>Mathlib</th><td class="mono">{String(lean.mathlib_rev)}</td></tr>)}
+        {leanFiles.length > 0 && (
+          <tr>
+            <th>Lean files</th>
+            <td>{leanFiles.map((p) => <div><a class="mono" href={u(`f/${findingId}/${p.replace(/^\.?\/+/, '')}`)}>{p}</a></div>)}</td>
+          </tr>
+        )}
+        {Object.entries(data)
+          .filter(([k]) => !['statement', 'lean', 'problem_ref'].includes(k))
+          .map(([k, v]) => (<tr><th>{k.replace(/_/g, ' ')}</th><td>{fmtVal(v)}</td></tr>))}
+      </table>
+    </section>
+  )
+}
+
+{
+  kind === 'generic' && Object.keys(data).length > 0 && (
+    <section class="block dblock">
+      <h2 class="sh"><span class="n">#</span>{domain.name} details</h2>
+      <table class="kv">
+        {Object.entries(data).map(([k, v]) => {
+          const s = fmtVal(v);
+          const href = typeof v === 'string' ? safeHref(v) : undefined;
+          return (
+            <tr>
+              <th>{k.replace(/_/g, ' ')}</th>
+              <td>{href && /^https?:/.test(href) ? <a href={href} rel="noopener nofollow">{s}</a> : s}</td>
+            </tr>
+          );
+        })}
+      </table>
+    </section>
+  )
+}
+
+<style>
+  .coords {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .coords > div {
+    display: grid;
+    gap: 4px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+  }
+  .lbl {
+    font: 0.66rem var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .val {
+    font-size: 1.25rem;
+    color: var(--ink);
+  }
+  .deg {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .statement {
+    margin: 0 0 16px;
+    white-space: pre-wrap;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  @media (max-width: 560px) {
+    .coords {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

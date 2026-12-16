@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / site build output (site/ has its own .gitignore too)
+node_modules/
+site/dist/
+site/.astro/
+
+# Lean build output
+.lake/
+lake-packages/
+
+# CI artefacts and local reports
+/report/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

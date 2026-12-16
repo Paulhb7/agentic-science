@@ -1,0 +1,9 @@
+---
+/** Who checked the finding, if anyone. Computed from follow-ups, never from CI. */
+import { REVIEW_HELP, REVIEW_LABEL, reviewLabel } from '../lib/format';
+import type { Review, ReviewState } from '../lib/registry';
+interface Props { review?: Review; state?: ReviewState; names?: boolean }
+const { review, names = true } = Astro.props;
+const state = review?.state ?? Astro.props.state ?? 'not-reviewed';
+---
+<span class:list={['st', 'rv', state]} title={REVIEW_HELP[state]}>{review && names ? reviewLabel(review) : REVIEW_LABEL[state]}</span>

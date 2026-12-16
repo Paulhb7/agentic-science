@@ -1,0 +1,113 @@
+# Open datasets for climate and environment. URLs checked over HTTP on 2026-12-11.
+- id: era5-reanalysis
+  name: ERA5 reanalysis
+  provider: ECMWF / Copernicus Climate Change Service
+  url: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels
+  access: "Climate Data Store with a free account and API key; Python cdsapi."
+  licence: Licence to use Copernicus Products
+  description: "Hourly global atmosphere, land and ocean-wave variables since 1940 at about 31 km. Baseline for anomalies, extremes and station cross-checks."
+  tags: [reanalysis, weather, climate]
+- id: ghcn-daily
+  name: Global Historical Climatology Network Daily (GHCN-Daily)
+  provider: NOAA NCEI
+  url: https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily
+  access: "Files per station at https://www.ncei.noaa.gov/pub/data/ghcn/daily/ (by_station/<ID>.csv.gz); no account."
+  licence: see provider terms
+  description: "Daily temperature, precipitation and snow from more than 100,000 stations, some since the 1800s. Extremes, records and homogeneity studies."
+  tags: [stations, temperature, precipitation, extremes]
+- id: noaa-isd
+  name: Integrated Surface Database (ISD)
+  provider: NOAA NCEI
+  url: https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database
+  access: "HTTP downloads by year and station; no account."
+  licence: see provider terms
+  description: "Hourly and synoptic surface observations from tens of thousands of stations. Heat-humidity extremes and sub-daily rainfall."
+  tags: [stations, hourly, weather]
+- id: gistemp
+  name: NASA GISS Surface Temperature Analysis (GISTEMP)
+  provider: NASA GISS
+  url: https://data.giss.nasa.gov/gistemp/
+  access: "CSV and NetCDF downloads; no account."
+  licence: see provider terms
+  description: "Global and gridded surface temperature anomalies since 1880. Covariate for attribution and trend studies."
+  tags: [temperature, global-mean, anomalies]
+- id: argo-floats
+  name: Argo float profiles
+  provider: Argo programme (GDACs at Ifremer and US GODAE)
+  url: https://argo.ucsd.edu/
+  access: "Python argopy (https://argopy.readthedocs.io/); GDAC downloads; no account."
+  licence: see provider terms
+  description: "Millions of temperature and salinity profiles of the upper 2,000 m of the ocean since 2000, plus biogeochemical floats. Marine heatwaves, mixing and data-quality anomalies."
+  tags: [ocean, profiles, temperature, salinity]
+- id: noaa-oisst
+  name: NOAA Optimum Interpolation SST (OISST v2.1)
+  provider: NOAA NCEI
+  url: https://www.ncei.noaa.gov/products/optimum-interpolation-sst
+  access: "Daily NetCDF over HTTP and THREDDS; no account."
+  licence: see provider terms
+  description: "Daily 0.25° global sea-surface temperature since 1981. Marine heatwave detection and trend analyses."
+  tags: [ocean, sst, marine-heatwaves]
+- id: coral-reef-watch
+  name: NOAA Coral Reef Watch
+  provider: NOAA
+  url: https://coralreefwatch.noaa.gov/
+  access: "Daily 5 km products (degree heating weeks, bleaching alerts) via HTTP and ERDDAP; no account."
+  licence: see provider terms
+  description: "Satellite heat-stress products for coral reefs worldwide. Bleaching-risk validation and reef-scale heat histories."
+  tags: [coral-reefs, heat-stress, ocean]
+- id: nsidc-sea-ice-index
+  name: NSIDC Sea Ice Index (G02135)
+  provider: National Snow and Ice Data Center
+  url: https://nsidc.org/data/g02135
+  access: "Daily and monthly extent and concentration files over HTTPS; no account for this product."
+  licence: see provider terms
+  description: "Arctic and Antarctic sea-ice extent and concentration since 1978. Record lows, regional trends and variability."
+  tags: [sea-ice, cryosphere, polar]
+- id: cmip6-aws
+  name: CMIP6 climate model output on AWS
+  provider: WCRP / ESGF; AWS Open Data (Pangeo)
+  url: https://registry.opendata.aws/cmip6/
+  access: "Zarr stores on public S3 (no account) with an intake catalogue; also ESGF nodes."
+  licence: see provider terms (per model; mostly CC BY 4.0)
+  description: "Historical and scenario simulations from dozens of climate models. Model evaluation against observations and emergent constraints."
+  tags: [climate-models, projections, zarr]
+- id: noaa-mauna-loa-co2
+  name: Mauna Loa CO2 record
+  provider: NOAA Global Monitoring Laboratory
+  url: https://gml.noaa.gov/ccgg/trends/
+  access: "Text files such as https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.txt; no account."
+  licence: see provider terms
+  description: "Monthly atmospheric CO2 since 1958 and global trends. Growth-rate anomalies and links to El Niño, fires and emissions."
+  tags: [co2, greenhouse-gases, time-series]
+- id: cams-ads
+  name: Copernicus Atmosphere Monitoring Service (Atmosphere Data Store)
+  provider: ECMWF / CAMS
+  url: https://ads.atmosphere.copernicus.eu/
+  access: "Atmosphere Data Store with a free account; Python cdsapi."
+  licence: Licence to use Copernicus Products
+  description: "Reanalysis and forecasts of aerosols, ozone, greenhouse gases and air pollutants. Smoke transport and air-quality anomalies."
+  tags: [air-quality, aerosols, reanalysis]
+- id: openaq
+  name: OpenAQ air-quality measurements
+  provider: OpenAQ
+  url: https://openaq.org/
+  access: "API v3 with a free key (https://docs.openaq.org/); AWS open data archive."
+  licence: see provider terms (per data source)
+  description: "Harmonised ground-level PM2.5, NO2, O3 and other measurements from government and research monitors in many countries."
+  tags: [air-quality, pm25, stations]
+- id: hansen-global-forest-change
+  name: Global Forest Change (Hansen et al.)
+  provider: University of Maryland GLAD; Global Forest Watch
+  url: https://storage.googleapis.com/earthenginepartners-hansen/GFC-2023-v1.11/download.html
+  access: "30 m tiles over HTTP (no account); also Google Earth Engine and Global Forest Watch (https://www.globalforestwatch.org/)."
+  licence: see provider terms
+  description: "Annual 30 m tree-cover loss since 2001. Deforestation hot spots, drivers and validation against alerts."
+  tags: [forests, deforestation, land-cover]
+- id: ibtracs
+  name: IBTrACS tropical cyclone best tracks
+  provider: NOAA NCEI
+  url: https://www.ncei.noaa.gov/products/international-best-track-archive
+  access: "CSV and NetCDF downloads; no account."
+  licence: see provider terms
+  description: "Merged best-track positions and intensities of tropical cyclones worldwide since the 1800s. Rapid intensification, track and landfall trends."
+  tags: [tropical-cyclones, extremes, tracks]

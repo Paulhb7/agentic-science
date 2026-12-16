@@ -1,0 +1,67 @@
+/* THEME TOKENS. A new art direction replaces this file (and theme/extras.css); global.css and the
+   components only read these variables. Current theme: "earth" (near-black, sky-blue accent from the Earth image, dithered and glyph imagery).
+   Fonts: Geist and Geist Mono, SIL OFL 1.1 (see /fonts/OFL-Geist.txt). */
+
+@font-face { font-family: 'Geist'; src: url('/fonts/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+
+:root {
+  /* ---- base palette ---- */
+  --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --bg: #06070a;
+  --bg-2: #0b0d12;
+  --ink: #f4f4f7;
+  --ink-2: #c4c4cc;
+  --muted: #8a8a96;
+  --faint: #55555f;
+  --line: rgba(255, 255, 255, 0.06);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --accent: #7fb2ff;
+  --accent-dim: rgba(127, 178, 255, 0.16);
+  --red: #ff6b7a;
+  --wrap: 1200px;
+  --cell: 40px;
+
+  /* ---- surfaces & rules ---- */
+  --header-bg: rgba(6, 7, 10, 0.82);
+  --hover-bg: #0b0d12;
+  --hover-wash: rgba(255, 255, 255, 0.03);
+  --input-bg: transparent;
+  --rule: 1px solid var(--line);
+  --radius: 0px;
+  --btn-solid-hover: #fff;
+
+  /* ---- type scale ---- */
+  --weight-display: 400;
+  --tracking-display: -0.045em;
+  --fs-mega: clamp(3rem, 7.3vw, 6.6rem);
+  --fs-statement: clamp(2rem, 4.4vw, 3.9rem);
+  --header-h: 57px;
+  --space-section: 120px;
+
+  /* ---- grid decoration ---- */
+  --cross: transparent;
+  --hatch: none;
+  --mark: var(--accent);
+
+  /* ---- notices ---- */
+  --warn-ink: #f2c46d;
+  --autonomy-ink: var(--accent);
+
+  /* ---- imagery ---- */
+  --glyph-darken: 0.62;        /* photo brightness under the Classic glyphs */
+  --glyph-cell: 9px;           /* Classic glyph grid on finding images */
+  --glyph-cell-thumb: 6px;
+  --art-ink: #9cc6ff;          /* legacy ASCII fallbacks */
+  --art-ink-thumb: #9cc6ff;
+  --art-ink-dim: #5f86c8;
+  --art-ink-tile: #9cc6ff;
+  --art-glow: none;
+  --art-bg: var(--bg);
+  --hero-visual-h: 68vh;       /* dithered Earth / hero video height */
+  --hero-fade: linear-gradient(90deg, transparent 0%, #000 28%, #000 100%);
+  --hero-fade-v: linear-gradient(180deg, transparent 0%, #000 12%, #000 82%, transparent 100%);
+  color-scheme: dark;
+}
+

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NAME open datasets catalogue",
+  "description": "Schema of datasets/<domain>.yml: a list of open datasets for one domain. Findings and challenges reference them with datasets: [id].",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "name",
+      "provider",
+      "url",
+      "access",
+      "licence",
+      "description"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{1,79}$",
+        "description": "2 to 80 characters: lowercase letters, digits and hyphens. Unique across all datasets files."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 140
+      },
+      "provider": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 200
+      },
+      "url": {
+        "type": "string",
+        "pattern": "^https?://[^\\s/$.?#][^\\s]*$",
+        "maxLength": 2000,
+        "description": "A full http:// or https:// link."
+      },
+      "access": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 600,
+        "description": "How to get it: API, package, download, query service."
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 200
+      },
+      "size": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "description": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 280
+      },
+      "tags": {
+        "type": "array",
+        "maxItems": 12,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        }
+      }
+    }
+  }
+}

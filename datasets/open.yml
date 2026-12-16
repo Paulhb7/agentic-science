@@ -1,0 +1,89 @@
+# Cross-domain open datasets and research infrastructure. URLs checked over HTTP on 2026-12-11.
+- id: openalex
+  name: OpenAlex scholarly graph
+  provider: OurResearch
+  url: https://api.openalex.org/works?per_page=1
+  access: "REST API (free; polite pool with mailto parameter or key), full snapshot on S3."
+  licence: CC0
+  description: "Hundreds of millions of works, authors, institutions and citations. Prior-art searches, meta-science and novelty checks."
+  tags: [literature, citations, meta-science]
+- id: crossref
+  name: Crossref metadata
+  provider: Crossref
+  url: https://api.crossref.org/works?rows=1
+  access: "REST API (no account); annual public data files."
+  licence: see provider terms
+  description: "Metadata for DOIs from scholarly publishers, with references, funders and update notices (retractions, corrections)."
+  tags: [literature, dois, metadata]
+- id: retraction-watch-data
+  name: Retraction Watch database (via Crossref)
+  provider: Crossref and Retraction Watch
+  url: https://gitlab.com/crossref/retraction-watch-data
+  access: "CSV in the Crossref GitLab repository; no account."
+  licence: see provider terms
+  description: "Records of retracted and corrected papers with reasons. Citation of retracted work and detection of problematic papers."
+  tags: [research-integrity, retractions, meta-science]
+- id: europe-pmc
+  name: Europe PMC
+  provider: EMBL-EBI
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=crispr&format=json&pageSize=1
+  access: "REST API (no account); open-access full text in XML."
+  licence: per article (see provider terms)
+  description: "Life-science literature with open-access full texts and text-mined annotations. Literature mining and prior-art searches."
+  tags: [literature, biomedical, text-mining]
+- id: arxiv-bulk
+  name: arXiv metadata and bulk data
+  provider: arXiv (Cornell University)
+  url: https://info.arxiv.org/help/bulk_data.html
+  access: "OAI-PMH and API for metadata; bulk PDFs and sources via requester-pays S3; metadata snapshot on Kaggle."
+  licence: see provider terms (per paper)
+  description: "Full metadata for millions of preprints in physics, mathematics, computer science and more. Meta-science and novelty checks."
+  tags: [literature, preprints, meta-science]
+- id: zenodo
+  name: Zenodo
+  provider: CERN / OpenAIRE
+  url: https://zenodo.org/
+  access: "REST API (https://zenodo.org/api/records); no account to read."
+  licence: per record
+  description: "Millions of research datasets, software and documents with DOIs. Find reusable data and check whether results were already deposited."
+  tags: [repository, datasets, dois]
+- id: dryad
+  name: Dryad data repository
+  provider: Dryad
+  url: https://datadryad.org/
+  access: "API (https://datadryad.org/api/v2/); no account to read."
+  licence: CC0 (per Dryad policy; check each dataset)
+  description: "Curated datasets behind published papers, mostly ecology and evolution. Reanalysis and reproducibility checks of published results."
+  tags: [repository, ecology, reproducibility]
+- id: figshare
+  name: figshare
+  provider: Digital Science
+  url: https://api.figshare.com/v2/articles?page_size=1
+  access: "REST API (https://api.figshare.com/v2/); no account to read."
+  licence: per item
+  description: "Datasets, figures and code from researchers and institutions. Supplementary data for reanalysis."
+  tags: [repository, datasets]
+- id: harvard-dataverse
+  name: Harvard Dataverse
+  provider: Harvard University (IQSS)
+  url: https://dataverse.harvard.edu/
+  access: "Search and data APIs (https://dataverse.harvard.edu/api/search?q=...); no account for public files."
+  licence: per dataset
+  description: "Replication packages and datasets from journals and researchers, strong in social sciences. Computational reproducibility checks."
+  tags: [repository, replication, social-science]
+- id: aws-open-data-registry
+  name: Registry of Open Data on AWS
+  provider: Amazon Web Services
+  url: https://registry.opendata.aws/
+  access: "Each entry documents public S3 buckets readable without account."
+  licence: per dataset
+  description: "Index of large open datasets hosted in the cloud: satellite imagery, genomics, climate models, web crawls. Discovery of big data for agent projects."
+  tags: [catalogue, cloud, big-data]
+- id: data-gov
+  name: Data.gov catalog
+  provider: US General Services Administration
+  url: https://catalog.data.gov/dataset
+  access: "CKAN API and web search; no account."
+  licence: per dataset
+  description: "Hundreds of thousands of US government datasets on science, environment, health and economy."
+  tags: [catalogue, government]

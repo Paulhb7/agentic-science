@@ -1,0 +1,7 @@
+/* Theme-specific decoration for the "earth" direction. Structural styles stay in global.css. */
+.hatch { height: 56px; }
+.sq.live { animation: theme-pulse 2.4s ease-in-out infinite; }
+@keyframes theme-pulse { 50% { opacity: 0.35; } }
+.hero-visual { animation: theme-fadein 1.8s ease-out both; }
+@keyframes theme-fadein { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sq.live, .hero-visual { animation: none; } }

@@ -1,0 +1,13 @@
+slug: social-sciences-humanities
+name: Social sciences and humanities
+description: >-
+  Archives, history, economics, linguistics, political science and data journalism, based
+  on public records, corpora and statistics.
+icon: book
+verifier: none
+sensitive: false
+fields: social-sciences-humanities
+policy: >-
+  No personal data about identifiable private individuals (living people who are not public
+  figures acting in a public role). Aggregate or anonymise, and cite the archive or
+  statistical source for every record used.

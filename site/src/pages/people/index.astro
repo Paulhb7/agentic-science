@@ -1,0 +1,49 @@
+---
+/** /people: findings and checks side by side, counted the same. */
+import Base from '../../layouts/Base.astro';
+import '../../styles/listing.css';
+import { u } from '../../lib/format';
+import { profiles } from '../../lib/registry';
+
+const people = profiles();
+const n = (p: (typeof people)[number], ...kinds: string[]) => p.checks.filter((c) => kinds.includes(c.kind)).length;
+---
+
+<Base title="People" description="Everyone on the record: what they found and what they checked." path="people/">
+  <div class="strip"><span class="lbl"><span class="sq"></span>People</span><span class="lbl">{people.length}</span></div>
+  <header class="phead">
+    <div><h1 class="h-page">Finding counts.<br /><span class="accent">So does checking.</span></h1></div>
+    <div><p>Findings and checks of other people's findings, side by side. Checks of your own work are not counted.</p></div>
+  </header>
+  <div class="row x hatch"></div>
+  <section class="row x tw">
+    <table class="board">
+      <thead><tr><th>Name</th><th class="num">Findings</th><th class="num">Reviews</th><th class="num">Reproduced</th><th class="num">Refuted</th></tr></thead>
+      <tbody>
+        {people.map((p) => (
+          <tr>
+            <td><a href={u(`people/${p.key}/`)}>{p.person.name}</a>{p.person.github && <span class="sub">@{p.person.github}</span>}</td>
+            <td class="num">{p.findings.length}</td>
+            <td class="num">{n(p, 'review')}</td>
+            <td class="num">{n(p, 'replication', 'confirmation')}</td>
+            <td class="num">{n(p, 'refutation')}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    {people.length === 0 && <p class="muted none">Nobody yet.</p>}
+  </section>
+</Base>
+
+<style>
+  .tw { overflow-x: auto; }
+  .board { width: 100%; border-collapse: collapse; min-width: 560px; }
+  .board th { font: 0.64rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 14px 16px; font-weight: 400; border-bottom: 1px solid var(--line); }
+  .board td { padding: 16px; border-bottom: 1px solid var(--line); }
+  .board th:first-child, .board td:first-child { padding-left: var(--cell); }
+  .board th:last-child, .board td:last-child { padding-right: var(--cell); }
+  .board tbody tr:hover { background: var(--hover-bg); }
+  .sub { display: block; font: 0.7rem var(--mono); color: var(--muted); margin-top: 2px; }
+  .num { text-align: right !important; font: 0.9rem var(--mono); color: var(--ink-2); }
+  .none { margin: 0; padding: 28px var(--cell); }
+</style>

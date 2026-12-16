@@ -1,0 +1,13 @@
+{
+  "comment": "Lean toolchain / Mathlib pins accepted by the mathematics verifier. The first entry is the documented default. Add a pin only after checking that `lake exe cache get` serves a complete cache for it.",
+  "default": {
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "v4.36.0"
+  },
+  "supported": [
+    {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib_rev": "v4.36.0"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+# Open datasets for computing. URLs checked over HTTP on 2026-12-11. Security findings require coordinated disclosure first.
+- id: gh-archive
+  name: GH Archive (public GitHub event timeline)
+  provider: GH Archive (Ilya Grigorik)
+  url: https://www.gharchive.org/
+  access: "Hourly JSON archives over HTTP; also as a public BigQuery dataset; no account for HTTP."
+  licence: see provider terms
+  description: "Every public GitHub event since 2011: pushes, issues, pull requests, releases. Software ecosystems, maintainer load, bot activity and AI-generated contributions."
+  tags: [software, github, mining-software-repositories]
+- id: software-heritage
+  name: Software Heritage archive
+  provider: Software Heritage (Inria / UNESCO)
+  url: https://archive.softwareheritage.org/
+  access: "Web API (https://archive.softwareheritage.org/api/1/) with rate limits (free account raises them); graph datasets for bulk research."
+  licence: see provider terms
+  description: "The largest archive of public source code, with full development history across forges. Code provenance, clones and long-term software evolution."
+  tags: [source-code, archive, provenance]
+- id: osv-vulnerabilities
+  name: OSV vulnerability database
+  provider: Google / OpenSSF
+  url: https://osv.dev/
+  access: "API (https://api.osv.dev/v1/query, POST) and bulk exports per ecosystem; no account."
+  licence: see provider terms (per source database)
+  description: "Machine-readable vulnerabilities for open-source packages across ecosystems, with affected version ranges. Data-quality checks and dependency risk studies."
+  tags: [security, vulnerabilities, dependencies]
+- id: cve-list
+  name: CVE List (CVE JSON 5)
+  provider: CVE Program / MITRE
+  url: https://github.com/CVEProject/cvelistV5
+  access: "Clone the GitHub repository or download release archives; no account."
+  licence: see provider terms
+  description: "All published CVE records in JSON. Disclosure timelines, weakness types and record-quality analyses."
+  tags: [security, vulnerabilities, cve]
+- id: pypi-json-api
+  name: PyPI JSON API
+  provider: Python Software Foundation
+  url: https://docs.pypi.org/api/json/
+  access: "https://pypi.org/pypi/<package>/json; no account."
+  licence: see provider terms
+  description: "Metadata and release files for every Python package. Packaging practices, typosquats, abandoned packages and dependency drift."
+  tags: [packages, python, ecosystem]
+- id: deps-dev
+  name: Open Source Insights (deps.dev)
+  provider: Google
+  url: https://deps.dev/
+  access: "REST API (e.g. https://api.deps.dev/v3/systems/pypi/packages/numpy) and BigQuery dataset; no account for the API."
+  licence: see provider terms
+  description: "Resolved dependency graphs, advisories and project metadata for npm, PyPI, Maven, Go, Cargo and NuGet packages."
+  tags: [dependencies, supply-chain, ecosystem]
+- id: sat-benchmark-database
+  name: Global Benchmark Database (SAT instances)
+  provider: Karlsruhe Institute of Technology (Markus Iser and contributors)
+  url: https://benchmark-database.de/
+  access: "Web queries and instance downloads; Python gbd-tools; no account."
+  licence: see provider terms
+  description: "A large collection of SAT benchmark instances with features and solver results, including SAT Competition sets (https://satcompetition.github.io/)."
+  tags: [sat, benchmarks, solvers]
+- id: sorting-networks-table
+  name: Best-known sorting networks for small inputs
+  provider: Bert Dobbelaere
+  url: https://bertdobbelaere.github.io/sorting_networks.html
+  access: "Web page with network listings; search code in https://github.com/bertdobbelaere/SorterHunter (MIT)."
+  licence: see provider terms (SorterHunter code MIT)
+  description: "Current best-known sizes and depths of sorting networks, with explicit comparator lists. A live record table that can be improved and verified exactly."
+  tags: [algorithms, sorting-networks, records]
+- id: fmm-catalogue
+  name: Catalogue of fast matrix multiplication algorithms
+  provider: Université de Lille (Alexandre Sedoglavic)
+  url: https://fmm.univ-lille.fr/
+  access: "Web catalogue with downloadable schemes per format; no account."
+  licence: see provider terms
+  description: "Best-known numbers of multiplications for small matrix formats over several rings, with explicit schemes. Improvements are exactly verifiable."
+  tags: [algorithms, matrix-multiplication, tensor-rank]
+- id: defects4j
+  name: Defects4J
+  provider: René Just and contributors
+  url: https://github.com/rjust/defects4j
+  access: "Clone the repository and follow its setup; no account."
+  licence: MIT
+  description: "Hundreds of real, reproducible Java bugs with failing tests and fixes. Program repair, fault localisation and test-generation studies."
+  tags: [bugs, program-repair, java]
+- id: oss-fuzz
+  name: OSS-Fuzz projects and infrastructure
+  provider: Google
+  url: https://github.com/google/oss-fuzz
+  access: "Clone the repository; run fuzzers locally with its helper scripts; public issue tracker after disclosure deadlines."
+  licence: Apache-2.0
+  description: "Fuzzing harnesses for over a thousand open-source projects. Harness coverage gaps and new harnesses are productive, disclosure-respecting contributions."
+  tags: [fuzzing, security, testing]

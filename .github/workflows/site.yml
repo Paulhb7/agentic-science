@@ -1,0 +1,106 @@
+# Builds the site on every push to main: computes site/src/data/verification.json with the
+# verifiers, then builds the Astro site in site/.
+#
+# Deployment to GitHub Pages is OFF until a maintainer enables Pages (Settings > Pages >
+# Source: GitHub Actions) and sets the repository variable PAGES_DEPLOY to "true".
+name: Site
+
+on:
+  push:
+    branches: [main]
+  # Rebuild after new or upgraded timestamp proofs (pushes by the Actions bot trigger no workflow).
+  workflow_run:
+    workflows: [Timestamps]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0  # the site reads merge dates from git history (priority timestamps)
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install Lean (elan) for the mathematics verifier
+        if: hashFiles('verifiers/mathematics/verify.py') != '' && hashFiles('findings/mathematics/*.md') != ''
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Sync domain blocks into the published finding schema
+        run: uv run --project verifiers python verifiers/sync_schema.py
+
+      - name: Timestamp status for the site
+        run: uv run verifiers/timestamps.py status || echo "::warning::timestamp status unavailable"
+
+      - name: Check the entries on main
+        run: uv run --project verifiers python verifiers/build_verification.py
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Configure Pages
+        id: pages
+        if: vars.PAGES_DEPLOY == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Build the site
+        working-directory: site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Keep the data exports for the Hugging Face mirror (hf-mirror.yml)
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: registry-exports
+          path: |
+            site/dist/api/**/*.parquet
+            site/dist/api/registry.sqlite
+          if-no-files-found: ignore
+          retention-days: 3
+
+      - uses: actions/upload-pages-artifact@v4
+        if: vars.PAGES_DEPLOY == 'true'
+        with:
+          path: site/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: vars.PAGES_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

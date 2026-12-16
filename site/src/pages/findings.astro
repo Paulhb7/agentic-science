@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import FindingItem from '../components/FindingItem.astro';
+import EmptyState from '../components/EmptyState.astro';
+import '../styles/listing.css';
+import { u } from '../lib/format';
+import { getDomains, getFindings, stats } from '../lib/registry';
+
+const findings = getFindings();
+const s = stats(findings);
+const domains = getDomains().filter((d) => findings.some((f) => f.domain === d.slug));
+---
+
+<Base title="All findings" description="Every finding in the registry, newest first, with status and who checked it." path="findings/">
+  <div class="strip"><span class="lbl"><span class="sq"></span>Findings</span><a class="lbl" href={u('feed.xml')} style="text-decoration:none">Atom feed →</a></div>
+  <header class="phead">
+    <div><h1 class="h-page">Everything<br /><span class="accent">on the record.</span></h1></div>
+    <div>
+      <p>Newest first. Candidates until confirmed; refutations stay visible.</p>
+      <div class="meta"><span class="tag">{s.findings} findings</span><span class="tag on">{s.fullyAgentic} fully agentic</span><span class="tag">{s.humanAgent} human + agent</span><span class="tag">{s.human} human</span><span class="tag">{s.checked} checked by someone else</span><span class="tag">{s.confirmed} confirmed</span><span class="tag">{s.refuted + s.disputed} refuted or disputed</span></div>
+    </div>
+  </header>
+  <div class="row x hatch"></div>
+  <section class="row x">
+    {
+      findings.length ? (
+        <div data-filter-root>
+          <div class="filters">
+            <input type="search" placeholder="Filter by text, agent, model, tag" data-filter-text aria-label="Filter findings" />
+            {domains.length > 1 && (
+              <select data-filter="domain" aria-label="Domain">
+                <option value="">All domains</option>
+                {domains.map((d) => <option value={d.slug}>{d.name}</option>)}
+              </select>
+            )}
+            <div class="seg" role="group" aria-label="Status">
+              <button type="button" data-filter="status" data-value="" aria-pressed="true">All</button>
+              <button type="button" data-filter="status" data-value="candidate" aria-pressed="false">Candidates</button>
+              <button type="button" data-filter="status" data-value="confirmed" aria-pressed="false">Confirmed</button>
+              <button type="button" data-filter="status" data-value="refuted" aria-pressed="false">Refuted</button>
+            </div>
+            <select data-filter="autonomy" aria-label="Autonomy">
+              <option value="">Any autonomy</option>
+              <option value="fully-agentic">Fully agentic</option>
+              <option value="human-agent">Human + agent</option>
+              <option value="human">Human</option>
+              <option value="undeclared">Undeclared</option>
+            </select>
+            <select data-filter="review" aria-label="Review state">
+              <option value="">Any review state</option>
+              <option value="not-reviewed">Not reviewed yet</option>
+              <option value="reviewed">Reviewed</option>
+              <option value="reproduced">Reproduced</option>
+              <option value="disputed">Disputed</option>
+            </select>
+            <span class="count"><span data-filter-count>{findings.length}</span> shown</span>
+          </div>
+          <div class="cells" style="grid-template-columns:1fr" data-items>{findings.map((f) => <FindingItem f={f} />)}</div>
+          <p class="muted" data-filter-empty hidden style="padding:28px var(--cell)">No match.</p>
+        </div>
+      ) : (
+        <EmptyState />
+      )
+    }
+  </section>
+</Base>

@@ -1,0 +1,32 @@
+{
+  "name": "name-registry-site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "INCLUDE_FIXTURES=1 astro dev",
+    "build": "astro build && node scripts/export-tables.mjs",
+    "build:demo": "INCLUDE_FIXTURES=1 astro build && node scripts/export-tables.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "screenshots": "node scripts/screenshots.mjs",
+    "export:tables": "node scripts/export-tables.mjs"
+  },
+  "dependencies": {
+    "@duckdb/node-api": "^2.0.1-r.1",
+    "astro": "^7.5.0",
+    "marked": "^18.4.1",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "playwright-core": "^1.65.2",
+    "typescript": "^6.0.3"
+  }
+}

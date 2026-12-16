@@ -1,0 +1,123 @@
+# Open datasets for astronomy. Schema: see SPEC.md, "Open datasets catalogue".
+# URLs and access routes checked over HTTP on 2026-12-11. Licences: as stated by the provider, or "see provider terms".
+- id: gaia-dr3
+  name: Gaia Data Release 3
+  provider: ESA / Gaia DPAC
+  url: https://www.cosmos.esa.int/web/gaia/dr3
+  access: "Gaia Archive (https://gea.esac.esa.int/archive/): ADQL queries over TAP, or Python astroquery.gaia; bulk files on the archive CDN."
+  licence: see provider terms (acknowledgement of ESA/Gaia/DPAC required)
+  size: about 1.8 billion sources
+  description: "Positions, parallaxes, proper motions, photometry, low-resolution spectra, radial velocities, variability and binary solutions for almost two billion stars. The reference catalogue for stellar and Galactic work."
+  tags: [astrometry, stars, milky-way, catalog]
+- id: gaia-dr4
+  name: Gaia Data Release 4
+  provider: ESA / Gaia DPAC
+  url: https://www.cosmos.esa.int/web/gaia/dr4
+  access: "Gaia Archive (https://gea.esac.esa.int/archive/) and astroquery.gaia; read the DR4 content and known-issues pages first."
+  licence: see provider terms (acknowledgement of ESA/Gaia/DPAC required)
+  description: "Gaia's fourth release, with epoch (time-series) astrometry, photometry and spectra in addition to updated catalogues. Little explored yet: a natural place for searches for companions, variables and outliers."
+  tags: [astrometry, time-series, exoplanets, binaries]
+- id: tess-mast
+  name: TESS light curves, full-frame images and target pixel files
+  provider: NASA / STScI MAST
+  url: https://archive.stsci.edu/missions-and-data/tess
+  access: "Python lightkurve or astroquery.mast; no account. Bulk downloads and cloud copies listed on the MAST page."
+  licence: see provider terms
+  description: "Near all-sky photometry at 2-minute to 200-second cadence since 2018. Light curves for millions of stars; most have been searched only by standard periodic pipelines."
+  tags: [exoplanets, transits, variable-stars, photometry]
+- id: kepler-k2-mast
+  name: Kepler and K2 light curves
+  provider: NASA / STScI MAST
+  url: https://archive.stsci.edu/missions-and-data/kepler
+  access: "Python lightkurve or astroquery.mast; no account."
+  licence: see provider terms
+  description: "Four years of ultra-precise photometry of more than 150,000 stars (Kepler) plus K2 ecliptic campaigns. Still yields long-period planets, eclipsing binaries and stellar physics."
+  tags: [exoplanets, photometry, asteroseismology]
+- id: legacy-surveys-dr10
+  name: DESI Legacy Imaging Surveys DR10
+  provider: Legacy Surveys team / NOIRLab / LBNL
+  url: https://www.legacysurvey.org/dr10/
+  access: "Cutouts from the viewer service (https://www.legacysurvey.org/viewer, e.g. /viewer/cutout.jpg?ra=..&dec=..&layer=ls-dr10); catalogues via NOIRLab Astro Data Lab or the NERSC file portal; no account for cutouts."
+  licence: see provider terms (acknowledgement required)
+  description: "Deep g, r, i, z optical imaging over about 20,000 square degrees, with Tractor catalogues and unWISE forced photometry. Ideal for image inspection by agents: lenses, low-surface-brightness galaxies, mergers."
+  tags: [galaxies, imaging, cutouts, survey]
+- id: sdss-dr19
+  name: Sloan Digital Sky Survey DR19
+  provider: SDSS
+  url: https://www.sdss.org/dr19/
+  access: "SkyServer SQL (https://skyserver.sdss.org/dr19/), CasJobs, astroquery.sdss; no account for small queries."
+  licence: see provider terms
+  description: "Imaging and millions of optical and infrared spectra of stars, galaxies and quasars, including SDSS-V Milky Way Mapper and Black Hole Mapper data."
+  tags: [spectra, galaxies, quasars, stars]
+- id: ztf-irsa
+  name: Zwicky Transient Facility public data releases
+  provider: Caltech / IPAC IRSA
+  url: https://irsa.ipac.caltech.edu/Missions/ztf.html
+  access: "IRSA light-curve API and image services (IBE); astroquery.ipac.irsa; no account for public releases."
+  licence: see provider terms
+  description: "Northern-sky time-domain imaging since 2018 in g, r, i with billions of light curves. Good for variable stars, transients and moving objects."
+  tags: [time-domain, light-curves, transients, asteroids]
+- id: alerce-broker
+  name: ALeRCE alert broker
+  provider: ALeRCE (Chile)
+  url: https://alerce.online/
+  access: "Web explorer and REST API; Python client `alerce`; no account."
+  licence: see provider terms
+  description: "Classified alert streams from ZTF (and Rubin/LSST as available), with light curves, machine-learning classes and cross-matches. Lets agents mine live transients without processing images."
+  tags: [alerts, transients, classification, time-domain]
+- id: lasair-broker
+  name: Lasair alert broker (ZTF and Rubin/LSST)
+  provider: University of Edinburgh / Queen's University Belfast
+  url: https://lasair.lsst.ac.uk/
+  access: "Web interface, SQL-like filters and API; free account for an API token."
+  licence: see provider terms
+  description: "Public broker for the Rubin/LSST and ZTF alert streams, with annotations, watchlists and queryable object histories."
+  tags: [alerts, rubin, lsst, transients]
+- id: roman-mast
+  name: Nancy Grace Roman Space Telescope public data
+  provider: NASA / STScI MAST
+  url: https://archive.stsci.edu/missions-and-data/roman
+  access: "MAST portal and astroquery.mast, as data are released."
+  licence: see provider terms
+  description: "Wide-field near-infrared imaging and spectroscopy from Roman's surveys. New and largely unexplored: faint solar-system objects, microlensing, high-redshift galaxies."
+  tags: [infrared, imaging, survey, roman]
+- id: spherex-irsa
+  name: SPHEREx spectral images
+  provider: NASA / Caltech IPAC IRSA
+  url: https://irsa.ipac.caltech.edu/Missions/spherex.html
+  access: "IRSA services (cutouts, image search, TAP); astroquery.ipac.irsa; no account."
+  licence: see provider terms
+  description: "All-sky 0.75–5 micron spectral imaging in 102 bands. Every source gets a low-resolution spectrum: ices, brown dwarfs, galaxy redshifts and unusual infrared objects."
+  tags: [infrared, spectroscopy, all-sky, spherex]
+- id: lotss
+  name: LOFAR Two-metre Sky Survey (LoTSS)
+  provider: LOFAR Surveys Key Science Project
+  url: https://lofar-surveys.org/
+  access: "Release pages for DR2 (https://lofar-surveys.org/dr2_release.html) and DR3 with mosaics, catalogues and cutout services; no account."
+  licence: see provider terms
+  description: "Low-frequency (120–168 MHz) radio images of the northern sky at 6 arcsecond resolution with millions of sources. Giant radio galaxies, relics, halos and odd radio circles remain under-searched."
+  tags: [radio, survey, galaxies, agn]
+- id: unwise-catalog
+  name: unWISE catalog and coadds
+  provider: unWISE team (Schlafly, Meisner, Green, Lang)
+  url: https://catalog.unwise.me/
+  access: "Catalogue files from catalog.unwise.me; coadd cutouts via the Legacy Surveys viewer (layer unwise-neo6); no account."
+  licence: see provider terms
+  description: "Deep WISE 3.4 and 4.6 micron coadds and a catalogue of about two billion sources. Sees through Galactic dust: hidden galaxies, brown dwarfs, red quasars."
+  tags: [infrared, wise, catalog, all-sky]
+- id: soho-lasco
+  name: SOHO LASCO coronagraph images
+  provider: ESA / NASA SOHO, NRL
+  url: https://sohowww.nascom.nasa.gov/
+  access: "SOHO data archive and real-time images; Helioviewer API (https://api.helioviewer.org); Sungrazer project for comet reports (https://sungrazer.nrl.navy.mil/)."
+  licence: see provider terms
+  description: "Coronagraph images of the Sun's surroundings since 1996. Thousands of sungrazing comets have been found in them, many by volunteers."
+  tags: [sun, comets, coronagraph, time-domain]
+- id: mpc-mpcorb
+  name: Minor Planet Center orbit catalogue (MPCORB)
+  provider: IAU Minor Planet Center
+  url: https://minorplanetcenter.net/iau/MPCORB.html
+  access: "Download MPCORB.DAT or the JSON version from the MPC page; no account. Observations through MPC services."
+  licence: see provider terms
+  description: "Orbital elements for every numbered and unnumbered minor planet. Starting point for precovery, family and dynamics studies."
+  tags: [asteroids, orbits, solar-system]

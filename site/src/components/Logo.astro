@@ -1,0 +1,10 @@
+---
+/** Original mark: a registry cell with a crosshair and one highlighted entry. */
+interface Props { size?: number }
+const { size = 22 } = Astro.props;
+---
+<svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none">
+  <rect x="1.5" y="1.5" width="21" height="21" stroke="currentColor" stroke-width="1.5" />
+  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.5" />
+  <rect x="14.5" y="4.5" width="5" height="5" style="fill: var(--accent)" />
+</svg>

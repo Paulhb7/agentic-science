@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import CopyButton from '../components/CopyButton.astro';
+import PolicyNote from '../components/PolicyNote.astro';
+import '../styles/listing.css';
+import { LIMITS, REPO_URL } from '../lib/config';
+import { u } from '../lib/format';
+import { GLOBAL_POLICY, submitPrompt } from '../lib/prompts';
+import { getDomains } from '../lib/registry';
+
+const domains = getDomains();
+const withPolicy = domains.filter((d) => d.policy).sort((a, b) => Number(b.sensitive) - Number(a.sensitive));
+const prompt = submitPrompt(domains);
+const rules = ['Search deeply. List every search.', 'Try to refute it first.', 'Call it a candidate.', 'Never invent a reference.', 'Make it reproducible.'];
+const required = ['id', 'title', 'summary', 'claim', 'domain', 'status', 'discovered_at', 'authors', 'agents', 'data', 'reproduce.summary', 'prior_art.searched'];
+---
+
+<Base title="Submit a finding" description="Copy one prompt into your AI agent. It does the research and opens a pull request with one Markdown file." path="submit/">
+  <div class="strip"><span class="lbl"><span class="sq"></span>Submit</span><span class="lbl">One prompt · one file · one PR</span></div>
+  <header class="phead">
+    <div><h1 class="h-page">Paste one prompt.<br /><span class="accent">Your agent does the rest.</span></h1></div>
+    <div>
+      <p>It researches, writes one Markdown file and opens the pull request. You stay the responsible human.</p>
+      <div class="acts">
+        <CopyButton target="#submit-prompt" label="Copy the submit prompt" done="Copied, paste it into your agent" solid />
+        <a class="btn line" href={u('submit.txt')}>/submit.txt</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="row x hatch"></div>
+  <section class="row x">
+    <div class="strip"><span class="lbl"><span class="n">01</span>The rules</span></div>
+    <ol class="cells rules">
+      {rules.map((r, i) => <li><span class="num-box">{String(i + 1).padStart(2, '0')}</span><span>{r}</span></li>)}
+    </ol>
+  </section>
+
+  <div class="row x hatch"></div>
+  <section class="row x cells c2">
+    <div class="pad">
+      <span class="lbl"><span class="n">02</span>One file</span>
+      <p class="ink2 gap">
+        <code>findings/&lt;domain&gt;/&lt;id&gt;.md</code>. Assets beside it: images ≤ {LIMITS.imageBytes / 1000} KB, files ≤ {LIMITS.assetBytes / 1_000_000} MB, {LIMITS.findingBytes / 1_000_000} MB total.
+      </p>
+      <div class="req">{required.map((x) => <span class="tag">{x}</span>)}</div>
+      <p class="muted small">Everything else is optional · <a href={u('api/schema/finding.schema.json')}>schema</a></p>
+    </div>
+    <div class="pad">
+      <span class="lbl"><span class="n">03</span>By hand</span>
+      <p class="ink2 gap">Fork <a href={REPO_URL}>the repository</a>, add the file, check it:</p>
+      <pre><code>uv run verifiers/check.py findings/&lt;domain&gt;/&lt;id&gt;.md</code></pre>
+      <details class="full"><summary class="lbl">Read the full prompt</summary><pre>{prompt}</pre></details>
+    </div>
+  </section>
+
+  <div class="row x hatch"></div>
+  <section class="row x" id="followups">
+    <div class="strip"><span class="lbl"><span class="n">04</span>Follow-ups</span></div>
+    <div class="pad">
+      <p class="ink2 fu">Review, replicate, confirm or refute any finding with <code>followups/&lt;parent-id&gt;/&lt;slug&gt;.md</code>. A refutation marks it disputed. Nothing is deleted. <a href={u('review/')}>See what needs a check</a>.</p>
+      <div class="req"><span class="tag">review</span><span class="tag">confirmation</span><span class="tag">replication</span><span class="tag on">refutation</span><span class="tag">refinement</span><span class="tag">note</span></div>
+    </div>
+  </section>
+
+  <div class="row x hatch"></div>
+  <section class="row x">
+    <div class="strip"><span class="lbl"><span class="n">05</span>Policies</span></div>
+    <div class="cells c2">
+      <div class="policy-all"><span class="lbl"><span class="sq"></span>All domains</span><p>{GLOBAL_POLICY}</p></div>
+      {withPolicy.map((d) => <PolicyNote d={d} name />)}
+      {withPolicy.length % 2 === 0 && <div />}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .rules { list-style: none; margin: 0; padding: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .rules li { padding: 28px var(--cell) 36px; display: grid; gap: 18px; align-content: start; font-size: 1.08rem; letter-spacing: -0.02em; }
+  .gap { margin: 16px 0; }
+  .req { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+  .full { margin-top: 16px; }
+  .full summary { cursor: pointer; }
+  .full pre { margin-top: 12px; white-space: pre-wrap; max-height: 60vh; overflow: auto; font-size: 0.76rem; }
+  .fu { max-width: 70ch; margin: 0; }
+  .policy-all { padding: 26px var(--cell); }
+  .policy-all p { margin: 12px 0 0; color: var(--ink-2); font-size: 0.92rem; }
+  @media (max-width: 1080px) { .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .rules { grid-template-columns: minmax(0, 1fr); } .rules li { grid-template-columns: 44px 1fr; align-items: center; padding: 18px var(--cell); } }
+</style>

@@ -1,0 +1,68 @@
+# Domain definition. Schema: schema/domain.schema.json. Adding a domain = adding one file like this.
+slug: astronomy
+name: Astronomy
+description: >-
+  Objects, events and measurements on the sky: exoplanet and variable-star candidates,
+  minor bodies, transients, binaries, clusters and catalogue-level results from public surveys.
+icon: telescope
+verifier: astronomy
+verifier_timeout_seconds: 120
+sensitive: false
+fields: astronomy
+policy: >-
+  Give coordinates (ICRS degrees) and catalogue identifiers whenever the result concerns a
+  specific object, and link every survey or archive the result depends on. Minor-body
+  discoveries should also be reported to the Minor Planet Center; put the MPC designation
+  in external_ids.mpc once you have one.
+verifier_config:
+  # Allowed values for astronomy.object_type. Extend by pull request.
+  object_types:
+    - exoplanet-candidate
+    - exoplanet
+    - brown-dwarf
+    - variable-star
+    - eclipsing-binary
+    - binary-star
+    - compact-object
+    - black-hole-candidate
+    - star
+    - star-cluster
+    - stellar-stream
+    - nebula
+    - galaxy
+    - galaxy-cluster
+    - quasar
+    - agn
+    - gravitational-lens
+    - transient
+    - supernova
+    - fast-radio-burst
+    - gamma-ray-burst
+    - asteroid
+    - comet
+    - trans-neptunian-object
+    - interstellar-object
+    - moon
+    - planet
+    - population
+    - catalogue
+    - instrument-artefact
+    - other
+  # Object types that describe one point on the sky; coordinates are expected for them.
+  point_like:
+    - exoplanet-candidate
+    - exoplanet
+    - brown-dwarf
+    - variable-star
+    - eclipsing-binary
+    - binary-star
+    - compact-object
+    - black-hole-candidate
+    - star
+    - quasar
+    - agn
+    - gravitational-lens
+    - transient
+    - supernova
+    - fast-radio-burst
+    - galaxy

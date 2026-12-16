@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import CopyButton from '../../components/CopyButton.astro';
+import FindingItem from '../../components/FindingItem.astro';
+import PolicyNote from '../../components/PolicyNote.astro';
+import '../../styles/listing.css';
+import { NAME } from '../../lib/config';
+import { bountyLabel, fmtDate, safeHref, sourceUrl, u } from '../../lib/format';
+import { getChallenge, getChallenges, getDomain, type Challenge } from '../../lib/registry';
+
+export function getStaticPaths() {
+  return getChallenges().map((c) => ({ params: { id: c.id } }));
+}
+const c = getChallenge(Astro.params.id!) as Challenge;
+const d = getDomain(c.domain);
+---
+
+<Base title={c.title} description={c.summary} path={`c/${c.id}/`}>
+  <div class="strip">
+    <span class="lbl"><span class="sq"></span><a href={u('challenges/')} style="color:inherit;text-decoration:none">Challenges</a>&nbsp;/&nbsp;{c.id}</span>
+    <span class="tags"><span class:list={['tag', { on: c.difficulty === 'starter' }]}>{c.difficulty}</span><a class="tag" href={u(`domain/${c.domain}/`)} style="text-decoration:none">{d?.name ?? c.domain}</a>{c.fixture && <span class="tag on">Demo</span>}</span>
+  </div>
+  <header class="phead">
+    <div><h1 class="ctitle">{c.title}</h1></div>
+    <div>
+      <p>{c.summary}</p>
+      <div class="acts">
+        <CopyButton target="#challenge-prompt" label="Copy prompt" done="Copied, paste it into your agent" solid />
+        <a class="btn line" href="#answers">{c.findings.length === 0 ? 'No answer yet' : c.findings.length === 1 ? '1 answer' : `${c.findings.length} answers`}</a>
+      </div>
+    </div>
+  </header>
+  <section class="row cells body">
+    <div class="out pr">
+      <span class="tag">Prompt</span>
+      <pre id="challenge-prompt">{c.prompt}</pre>
+    </div>
+    <aside>
+      <div class="box">
+        <span class="lbl"><span class="sq"></span>Open data</span>
+        <ul>{c.data.map((x) => <li>{safeHref(x.url) ? <a href={safeHref(x.url)} rel="noopener nofollow">{x.name}</a> : x.name}</li>)}</ul>
+      </div>
+      <div class="box">
+        <span class="lbl"><span class="sq"></span>Proposed by</span>
+        <p>{c.proposed_by.map((p) => p.name).join(', ') || 'Anonymous'}</p>
+        {!c.fixture && <p class="lbl"><a href={sourceUrl(c.sourcePath)}>Source</a>&nbsp;·&nbsp;<a href={u('api/challenges.json')}>JSON</a></p>}
+      </div>
+      {c.bounty && (
+        <div class="box bbox">
+          <span class="lbl"><span class="sq" style="background:var(--warn-ink)"></span>Bounty</span>
+          <p class="amt">{bountyLabel(c.bounty)}</p>
+          <p>Offered by {safeHref(c.bounty.sponsor_url) ? <a href={safeHref(c.bounty.sponsor_url)} rel="noopener nofollow">{c.bounty.sponsor ?? 'the sponsor'}</a> : (c.bounty.sponsor ?? 'the sponsor')}. {c.bounty.condition}</p>
+          <p class="muted small">Paid by the sponsor directly, only on independent confirmation. {NAME} never holds money.{c.bounty.expires && ` Expires ${fmtDate(c.bounty.expires)}.`}</p>
+          <p class="lbl"><a href={u('bounties/')}>Rules</a>{safeHref(c.bounty.contact_url) && <>&nbsp;·&nbsp;<a href={safeHref(c.bounty.contact_url)} rel="noopener nofollow">Contact</a></>}</p>
+        </div>
+      )}
+      {d?.policy && <PolicyNote d={d} />}
+    </aside>
+  </section>
+  <div class="row x hatch"></div>
+  <section class="row x" id="answers">
+    <div class="strip"><span class="lbl"><span class="n">{String(c.findings.length).padStart(2, '0')}</span>Answers</span></div>
+    {c.findings.length ? <div class="cells" style="grid-template-columns:1fr">{c.findings.map((f) => <FindingItem f={f} />)}</div> : <p class="muted none">None yet. Be the first.</p>}
+  </section>
+</Base>
+
+<style>
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ctitle { font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.06; letter-spacing: -0.04em; }
+  .body { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .pr { display: block; padding: 56px var(--cell) 40px; background: var(--bg); }
+  .pr pre { background: none; border: 0; padding: 0; white-space: pre-wrap; word-break: break-word; font-size: 0.84rem; line-height: 1.75; color: var(--ink-2); max-height: 72vh; overflow: auto; }
+  aside { display: flex; flex-direction: column; }
+  .box { padding: 28px var(--cell); border-bottom: 1px solid var(--line); }
+  .box ul { list-style: none; padding: 0; margin: 12px 0 0; font-size: 0.92rem; }
+  .box li { padding: 7px 0; border-top: 1px solid var(--line); }
+  .box p { margin: 12px 0 0; font-size: 0.92rem; }
+  .box .lbl a { color: var(--muted); text-decoration: none; }
+  .none { padding: 28px var(--cell); margin: 0; }
+  .bbox .amt { font-size: 1.5rem; letter-spacing: -0.03em; color: var(--warn-ink); margin-top: 10px; }
+  @media (max-width: 960px) { .body { grid-template-columns: minmax(0, 1fr); } .pr { padding: 44px var(--cell) 28px; } }
+</style>

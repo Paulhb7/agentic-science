@@ -1,0 +1,9 @@
+slug: climate-environment
+name: Climate and environment
+description: >-
+  Climate records, reanalyses and models, air and water quality, hydrology, emissions and
+  environmental monitoring.
+icon: leaf
+verifier: none
+sensitive: false
+fields: climate-environment

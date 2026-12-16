@@ -1,0 +1,113 @@
+# Open datasets for chemistry and materials. URLs checked over HTTP on 2026-12-11.
+- id: materials-project
+  name: Materials Project
+  provider: Lawrence Berkeley National Laboratory
+  url: https://docs.materialsproject.org/downloading-data/using-the-api
+  access: "Free account and API key; Python mp-api and pymatgen."
+  licence: see provider terms
+  description: "DFT-computed structures, energies, band structures, elastic and other properties for about 150,000 inorganic materials, with convex hulls for stability."
+  tags: [dft, inorganic, crystals, stability]
+- id: oqmd-database
+  name: Open Quantum Materials Database (OQMD)
+  provider: Wolverton group, Northwestern University
+  url: https://oqmd.org/optimade/v1/structures?page_limit=1
+  access: "OPTIMADE API (no account), full database dumps from oqmd.org."
+  licence: see provider terms
+  description: "DFT formation energies and structures for about a million compounds, many hypothetical. Good for cross-database checks and stability screens."
+  tags: [dft, inorganic, optimade]
+- id: jarvis-dft
+  name: JARVIS-DFT
+  provider: NIST
+  url: https://jarvis.nist.gov/
+  access: "Python jarvis-tools (jarvis.db.figshare.data('dft_3d')); web apps; no account."
+  licence: see provider terms
+  description: "DFT properties (formation energy, band gaps with several functionals, elastic, dielectric, 2D materials) for tens of thousands of materials."
+  tags: [dft, 2d-materials, properties]
+- id: alexandria
+  name: Alexandria materials database
+  provider: Ruhr University Bochum (ICAMS) and collaborators
+  url: https://alexandria.icams.rub.de/
+  access: "Downloads and OPTIMADE endpoint from the site; no account."
+  licence: see provider terms
+  description: "Millions of DFT calculations of periodic compounds in 1D, 2D and 3D, used to train machine-learning potentials and to check novelty of predicted crystals."
+  tags: [dft, crystals, ml-training]
+- id: gnome-materials
+  name: GNoME materials discovery dataset
+  provider: Google DeepMind
+  url: https://github.com/google-deepmind/materials_discovery
+  access: "Data files linked from the repository; no account."
+  licence: see provider terms (code Apache-2.0)
+  description: "Hundreds of thousands of predicted stable crystals from graph-network screening with DFT checks. Novelty and synthesisability are open questions for many entries."
+  tags: [crystals, ml, stability, predictions]
+- id: omat24
+  name: Open Materials 2024 (OMat24)
+  provider: Meta FAIR
+  url: https://huggingface.co/datasets/facebook/OMAT24
+  access: "Hugging Face dataset; fairchem package (https://fair-chem.github.io/)."
+  licence: cc-by-4.0
+  description: "About 100 million DFT single-point calculations on non-equilibrium inorganic structures, used to train universal ML interatomic potentials."
+  tags: [dft, ml-potentials, training-data]
+- id: open-catalyst-oc20
+  name: Open Catalyst 2020 (OC20) and successors
+  provider: Meta FAIR and Carnegie Mellon University
+  url: https://opencatalystproject.org/
+  access: "Downloads and models via fairchem (https://fair-chem.github.io/); no account."
+  licence: see provider terms
+  description: "Millions of DFT relaxations of adsorbates on catalyst surfaces. Scaling relations, outliers and catalyst screening."
+  tags: [catalysis, surfaces, dft]
+- id: qm9-molecules
+  name: QM9 small-molecule quantum chemistry dataset
+  provider: Ramakrishnan, Dral, Rupp and von Lilienfeld
+  url: https://quantum-machine.org/datasets/
+  access: "Download from quantum-machine.org (figshare collection 978904); also through PyTorch Geometric and DeepChem loaders."
+  licence: see provider terms
+  description: "DFT geometries and properties of about 134,000 small organic molecules. A classic benchmark with known label issues worth auditing."
+  tags: [molecules, quantum-chemistry, benchmark]
+- id: pubchem
+  name: PubChem
+  provider: NCBI / NIH
+  url: https://pubchem.ncbi.nlm.nih.gov/
+  access: "PUG-REST API (e.g. https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244/property/MolecularFormula/JSON), bulk FTP; no account."
+  licence: see provider terms
+  description: "Over a hundred million chemical structures with properties, bioassays, patents and literature links."
+  tags: [molecules, bioassays, cheminformatics]
+- id: chembl
+  name: ChEMBL bioactivity database
+  provider: EMBL-EBI
+  url: https://www.ebi.ac.uk/chembl/
+  access: "REST API (https://www.ebi.ac.uk/chembl/api/data/), downloads; Python chembl_webresource_client; no account."
+  licence: see provider terms
+  description: "Curated bioactivity data for millions of drug-like molecules against protein targets. Activity cliffs, data-quality audits and structure–activity patterns."
+  tags: [bioactivity, drug-discovery, cheminformatics]
+- id: crystallography-open-database
+  name: Crystallography Open Database (COD)
+  provider: COD consortium
+  url: https://www.crystallography.net/cod/
+  access: "Web search, REST and SQL interfaces, bulk CIF downloads; no account."
+  licence: see provider terms
+  description: "Experimental crystal structures of organic, inorganic and metal-organic compounds. Experimental ground truth to compare with predicted structures."
+  tags: [crystals, experimental, cif]
+- id: nomad
+  name: NOMAD repository and archive
+  provider: NOMAD Laboratory (FAIRmat)
+  url: https://nomad-lab.eu/
+  access: "API (https://nomad-lab.eu/prod/v1/api/v1/), web GUI; no account to read."
+  licence: see provider terms (per upload)
+  description: "Raw inputs and outputs of millions of electronic-structure and molecular-dynamics calculations from many codes. Reproducibility checks across codes."
+  tags: [dft, raw-data, reproducibility]
+- id: open-reaction-database
+  name: Open Reaction Database (ORD)
+  provider: ORD consortium
+  url: https://open-reaction-database.org/
+  access: "Web interface; full data in https://github.com/open-reaction-database/ord-data."
+  licence: CC-BY-SA-4.0 (ord-data repository)
+  description: "Structured records of chemical reactions with conditions and yields. Yield prediction, condition recommendation and data-quality studies."
+  tags: [reactions, yields, synthesis]
+- id: nist-webbook
+  name: NIST Chemistry WebBook
+  provider: NIST (Standard Reference Database 69)
+  url: https://webbook.nist.gov/chemistry/
+  access: "Web interface by name, formula or structure; no account."
+  licence: see provider terms
+  description: "Evaluated thermochemical, spectroscopic and phase-change data for thousands of compounds. Ground truth for checking computed values."
+  tags: [thermochemistry, spectra, reference-data]

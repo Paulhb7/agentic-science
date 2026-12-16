@@ -1,0 +1,8 @@
+- id: demo-oeis
+  name: OEIS (On-Line Encyclopedia of Integer Sequences)
+  provider: The OEIS Foundation
+  url: https://oeis.org
+  access: "Web and JSON search, e.g. https://oeis.org/search?q=A002372&fmt=json"
+  licence: CC-BY-SA-4.0
+  description: Demo fixture entry pointing at the real OEIS, used to exercise the datasets page.
+  tags: [sequences]

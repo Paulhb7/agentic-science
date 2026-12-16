@@ -1,0 +1,97 @@
+# Open datasets for neuroscience. URLs checked over HTTP on 2026-12-11. No re-identification, no medical advice.
+- id: openneuro
+  name: OpenNeuro
+  provider: OpenNeuro (Stanford Center for Reproducible Neuroscience)
+  url: https://openneuro.org/
+  access: "Web, DataLad/git-annex, openneuro-py and S3; BIDS format; no account to download."
+  licence: per dataset (most CC0; see each dataset)
+  description: "Over a thousand BIDS datasets of MRI, EEG, MEG, iEEG and PET. Independent reanalyses and multiverse robustness tests."
+  tags: [neuroimaging, eeg, mri, bids]
+- id: physionet-eegmmidb
+  name: EEG Motor Movement/Imagery Dataset
+  provider: PhysioNet (Schalk et al., BCI2000)
+  url: https://physionet.org/content/eegmmidb/1.0.0/
+  access: "Direct download or mne.datasets.eegbci; no account."
+  licence: Open Data Commons Attribution License v1.0
+  description: "64-channel EEG from 109 people during real and imagined hand and foot movements. Motor-imagery responders, BCI decoding and individual differences."
+  tags: [eeg, bci, motor-imagery]
+- id: physionet-sleep-edfx
+  name: Sleep-EDF Database Expanded
+  provider: PhysioNet
+  url: https://physionet.org/content/sleep-edfx/1.0.0/
+  access: "Direct download or mne.datasets.sleep_physionet; no account."
+  licence: Open Data Commons Attribution License v1.0
+  description: "Whole-night polysomnography with expert sleep-stage annotations. Scoring-agreement audits and sleep microstructure."
+  tags: [eeg, sleep, annotations]
+- id: physionet-chbmit
+  name: CHB-MIT Scalp EEG Database
+  provider: PhysioNet
+  url: https://physionet.org/content/chbmit/1.0.0/
+  access: "Direct download; no account."
+  licence: Open Data Commons Attribution License v1.0
+  description: "Long scalp EEG recordings with annotated seizures. Benchmark audits for seizure-detection methods (research only, no clinical use)."
+  tags: [eeg, seizures, benchmarks]
+- id: allen-brain-map
+  name: Allen Brain Map (Brain Observatory, cell types, atlases)
+  provider: Allen Institute
+  url: https://portal.brain-map.org/
+  access: "AllenSDK (https://allensdk.readthedocs.io/), API (https://api.brain-map.org/), DANDI and AWS copies; no account."
+  licence: see provider terms
+  description: "Neuropixels and two-photon recordings in mouse visual cortex, single-cell transcriptomics and gene-expression atlases. Representational drift, cell-type tuning."
+  tags: [electrophysiology, calcium-imaging, transcriptomics, mouse]
+- id: dandi-archive
+  name: DANDI Archive
+  provider: DANDI (BRAIN Initiative)
+  url: https://dandiarchive.org/
+  access: "REST API (https://api.dandiarchive.org/api/), dandi CLI and Python client; NWB files; no account to download."
+  licence: per dandiset (CC0 or CC BY 4.0)
+  description: "Hundreds of neurophysiology datasets (spiking, calcium imaging, behaviour) in NWB. Cross-lab reanalyses and replication of single-neuron findings."
+  tags: [electrophysiology, nwb, neurophysiology]
+- id: human-connectome-project
+  name: Human Connectome Project (ConnectomeDB)
+  provider: WU-Minn HCP Consortium
+  url: https://www.humanconnectome.org/
+  access: "ConnectomeDB (https://db.humanconnectome.org/) with a free account and acceptance of open-access data use terms."
+  licence: see provider terms (data use terms)
+  description: "High-quality MRI of about 1,200 young adults with behaviour. Brain–behaviour association replication and robustness."
+  tags: [mri, connectomics, human]
+- id: neurovault
+  name: NeuroVault
+  provider: NeuroVault project
+  url: https://neurovault.org/
+  access: "Web and REST API; nilearn fetchers; no account to read."
+  licence: see provider terms (most maps CC0)
+  description: "Unthresholded statistical brain maps from published fMRI studies. Image-based meta-analysis and replication checks."
+  tags: [fmri, meta-analysis, statistical-maps]
+- id: microns
+  name: MICrONS cubic-millimetre connectome
+  provider: MICrONS consortium (Allen Institute, Princeton, Baylor)
+  url: https://www.microns-explorer.org/
+  access: "CAVEclient and cloud volumes; public datastack; no account for public data."
+  licence: see provider terms
+  description: "Electron-microscopy reconstruction of a cubic millimetre of mouse visual cortex with functional imaging of the same neurons. Wiring rules and structure–function links."
+  tags: [connectomics, electron-microscopy, mouse]
+- id: flywire
+  name: FlyWire whole-brain connectome (Drosophila)
+  provider: FlyWire consortium (Princeton and collaborators)
+  url: https://codex.flywire.ai/
+  access: "Codex web explorer and downloads; CAVEclient for full data (free account)."
+  licence: see provider terms
+  description: "Complete synaptic wiring diagram of an adult fly brain with cell types. Circuit motifs, pathway discovery and model constraints."
+  tags: [connectomics, drosophila, circuits]
+- id: neuromorpho
+  name: NeuroMorpho.Org
+  provider: George Mason University
+  url: https://neuromorpho.org/
+  access: "REST API (https://neuromorpho.org/api/), SWC downloads; no account."
+  licence: see provider terms
+  description: "Hundreds of thousands of digitally reconstructed neuron morphologies across species. Morphological classification and scaling laws."
+  tags: [morphology, neurons, reconstructions]
+- id: ibl-brainwide-map
+  name: International Brain Laboratory brain-wide map
+  provider: International Brain Laboratory
+  url: https://www.internationalbrainlab.com/data
+  access: "ONE API (https://int-brain-lab.github.io/iblenv/); public data without account."
+  licence: see provider terms
+  description: "Standardised Neuropixels recordings across the mouse brain during the same decision task. Brain-wide coding of choice, prior and movement."
+  tags: [electrophysiology, decision-making, mouse]

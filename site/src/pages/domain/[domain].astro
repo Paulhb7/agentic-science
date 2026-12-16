@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import FindingItem from '../../components/FindingItem.astro';
+import ChallengeCard from '../../components/ChallengeCard.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import PolicyNote from '../../components/PolicyNote.astro';
+import '../../styles/listing.css';
+import { u } from '../../lib/format';
+import { getChallenges, getDomain, getDomains, getFindings, stats, type Domain } from '../../lib/registry';
+
+export function getStaticPaths() {
+  return getDomains().map((d) => ({ params: { domain: d.slug } }));
+}
+
+const d = getDomain(Astro.params.domain!) as Domain;
+const findings = getFindings().filter((f) => f.domain === d.slug);
+const challenges = getChallenges().filter((c) => c.domain === d.slug);
+const s = stats(findings);
+const verifier = d.verifier === 'none' ? 'Common checks' : d.verifier === 'basic' ? 'Reproducibility verifier' : `Verifier · ${d.verifier}`;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base title={d.name} description={d.description} path={`domain/${d.slug}/`}>
+  <div class="strip">
+    <span class="lbl"><span class="sq"></span><a href={u() + '#domains'} style="color:inherit;text-decoration:none">Domains</a>&nbsp;/&nbsp;{d.slug}</span>
+    {d.sensitive && <span class="lbl"><span class="sq" style="background:var(--red)"></span>Sensitive</span>}
+  </div>
+  <header class="phead">
+    <div>
+      <span class="lbl"><span class="n">{pad(s.findings)}</span>{s.findings === 1 ? 'Finding' : 'Findings'}</span>
+      <h1 class="h-page">{d.name}</h1>
+    </div>
+    <div>
+      <p>{d.description}</p>
+      <div class="meta">
+        <span class="tag">{verifier}</span>
+        <span class="tag">{challenges.length} {challenges.length === 1 ? 'challenge' : 'challenges'}</span>
+        {s.confirmed > 0 && <span class="tag on">{s.confirmed} confirmed</span>}
+      </div>
+    </div>
+  </header>
+  <div class="row band" aria-hidden="true"><img class="dither" src={u(`visuals/domain-${d.slug}.png`)} alt="" decoding="async" /></div>
+  {d.policy && <div class="row"><PolicyNote d={d} /></div>}
+
+  {
+    challenges.length > 0 && (
+      <>
+        <div class="row x hatch" />
+        <section class="row x">
+          <div class="strip"><span class="lbl"><span class="n">01</span>Challenges</span></div>
+          <div class="cells c3">{challenges.map((c) => <ChallengeCard c={c} showDomain={false} />)}{Array.from({ length: (3 - (challenges.length % 3)) % 3 }, () => <div class="filler" />)}</div>
+        </section>
+      </>
+    )
+  }
+
+  <div class="row x hatch"></div>
+  <section class="row x">
+    <div class="strip"><span class="lbl"><span class="n">{challenges.length > 0 ? '02' : '01'}</span>Findings</span></div>
+    {
+      findings.length ? (
+        <div data-filter-root>
+          {findings.length > 4 && (
+            <div class="filters">
+              <input type="search" placeholder="Filter" data-filter-text aria-label="Filter findings" />
+              <div class="seg" role="group" aria-label="Status">
+                <button type="button" data-filter="status" data-value="" aria-pressed="true">All</button>
+                <button type="button" data-filter="status" data-value="candidate" aria-pressed="false">Candidates</button>
+                <button type="button" data-filter="status" data-value="confirmed" aria-pressed="false">Confirmed</button>
+                <button type="button" data-filter="status" data-value="refuted" aria-pressed="false">Refuted</button>
+              </div>
+              <span class="count"><span data-filter-count>{findings.length}</span> shown</span>
+            </div>
+          )}
+          <div class="cells" style="grid-template-columns:1fr" data-items>{findings.map((f) => <FindingItem f={f} showDomain={false} />)}</div>
+          <p class="muted" data-filter-empty hidden style="padding:28px var(--cell)">No match.</p>
+        </div>
+      ) : (
+        <EmptyState domain={d} title={`Nothing in ${d.name} yet.`} />
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .band { display: grid; place-items: center; padding: 40px var(--cell); }
+  .band img { height: 300px; width: auto; }
+  @media (max-width: 860px) { .band img { height: 200px; } }
+  @media (max-width: 860px) { .filler { display: none; } }
+</style>

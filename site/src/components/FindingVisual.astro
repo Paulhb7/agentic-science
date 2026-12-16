@@ -1,0 +1,26 @@
+---
+/**
+ * A finding's image in the Classic glyph treatment (drawn client-side over the darkened photo),
+ * or, without an image, its domain's dithered picture.
+ */
+import { u } from '../lib/format';
+import type { Finding } from '../lib/registry';
+interface Props { f: Finding; thumb?: boolean; class?: string }
+const { f, thumb = false, class: cls } = Astro.props;
+const img = f.images[0];
+const src = img ? u(`f/${f.id}/${img.path.replace(/^\.?\/+/, '')}`) : u(`visuals/domain-${f.domain}.png`);
+---
+{
+  img ? (
+    <div class:list={['glyph', cls]} data-glyph style={thumb ? '--glyph-cell: var(--glyph-cell-thumb)' : undefined}>
+      <img src={src} alt={img.caption ?? f.title} loading={thumb ? 'lazy' : 'eager'} decoding="async" />
+      <canvas aria-hidden="true"></canvas>
+    </div>
+  ) : (
+    <div class:list={['nofig', cls]}><img class="dither" src={src} alt="" loading="lazy" decoding="async" /></div>
+  )
+}
+<style>
+  .nofig { display: grid; place-items: center; overflow: hidden; background: #000; }
+  .nofig img { max-height: 100%; width: auto; opacity: 0.85; }
+</style>

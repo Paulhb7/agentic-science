@@ -1,0 +1,12 @@
+slug: neuroscience
+name: Neuroscience
+description: >-
+  Brain imaging, electrophysiology, connectomics and behaviour, from open datasets such as
+  public neuroimaging and neurophysiology archives.
+icon: brain
+verifier: none
+sensitive: false
+fields: neuroscience
+policy: >-
+  Use only openly shared, de-identified data and respect each dataset's data-use terms.
+  No information that could re-identify participants, and no medical advice.

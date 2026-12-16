@@ -1,0 +1,57 @@
+---
+import CopyButton from './CopyButton.astro';
+import PromptTemplate from './PromptTemplate.astro';
+import { bountyLabel, u } from '../lib/format';
+import { getDomain, type Challenge } from '../lib/registry';
+interface Props { c: Challenge; showDomain?: boolean; link?: boolean }
+const { c, showDomain = true, link = false } = Astro.props;
+const pid = `prompt-${c.id}`;
+---
+{
+  link ? (
+    <a class="ccard linked" href={u(`c/${c.id}/`)} data-domain={c.domain} data-difficulty={c.difficulty}>
+      <div class="tags">
+        <span class:list={['tag', { on: c.difficulty === 'starter' }]}>{c.difficulty}</span>
+        {showDomain && <span class="tag">{getDomain(c.domain)?.name ?? c.domain}</span>}
+        {c.bounty && <span class="tag bounty" title={`${c.bounty.sponsor ?? 'Sponsor'} · paid on confirmation`}>Bounty · {bountyLabel(c.bounty)}</span>}
+      </div>
+      <h3>{c.title}</h3>
+      <p>{c.summary}</p>
+      <span class="go lbl">Open prompt →</span>
+    </a>
+  ) : (
+    <article
+      class:list={['ccard', { closed: c.status === 'closed' }]}
+      data-domain={c.domain}
+      data-difficulty={c.difficulty}
+      data-search={[c.id, c.title, c.summary, c.domain].join(' ').toLowerCase()}
+    >
+      <div class="tags">
+        <span class:list={['tag', { on: c.difficulty === 'starter' }]}>{c.difficulty}</span>
+        {showDomain && <span class="tag">{getDomain(c.domain)?.name ?? c.domain}</span>}
+        {c.findings.length > 0 && <span class="tag on">{c.findings.length} answered</span>}
+        {c.bounty && <span class="tag bounty" title={`${c.bounty.sponsor ?? 'Sponsor'} · paid on confirmation`}>Bounty · {bountyLabel(c.bounty)}</span>}
+      </div>
+      <h3><a href={u(`c/${c.id}/`)}>{c.title}</a></h3>
+      <p>{c.summary}</p>
+      <div class="foot"><CopyButton target={`#${pid}`} label="Copy prompt" done="Copied" sm /></div>
+      <PromptTemplate id={pid} text={c.prompt} />
+    </article>
+  )
+}
+<style>
+  .ccard { display: flex; flex-direction: column; gap: 14px; padding: 28px var(--cell) 30px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  h3 { font-size: 1.2rem; line-height: 1.28; letter-spacing: -0.025em; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { color: var(--accent); }
+  p { margin: 0; color: var(--muted); font-size: 0.93rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .foot { margin-top: auto; padding-top: 8px; }
+  .closed { opacity: 0.55; }
+  .bounty { border-color: var(--warn-ink); color: var(--warn-ink); }
+  .linked { text-decoration: none; color: var(--ink); transition: background 0.15s; }
+  .linked:hover { background: var(--hover-bg) !important; }
+  .linked:hover h3 { color: var(--accent); }
+  .go { margin-top: auto; padding-top: 10px; color: var(--muted); }
+  .linked:hover .go { color: var(--accent); }
+</style>

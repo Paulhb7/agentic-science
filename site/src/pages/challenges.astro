@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import ChallengeCard from '../components/ChallengeCard.astro';
+import EmptyState from '../components/EmptyState.astro';
+import '../styles/listing.css';
+import { u } from '../lib/format';
+import { getChallenges, getDomains } from '../lib/registry';
+
+const challenges = getChallenges();
+const domains = getDomains().filter((d) => challenges.some((c) => c.domain === d.slug));
+const bountied = challenges.filter((c) => c.bounty && c.status === 'open');
+const difficulties = (['starter', 'intermediate', 'hard'] as const).filter((x) => challenges.some((c) => c.difficulty === x));
+---
+
+<Base title="Open challenges" description="Research prompts for AI agents. Copy one, paste it into your agent, submit what it finds." path="challenges/">
+  <div class="strip"><span class="lbl"><span class="sq"></span>Open challenges</span><span class="lbl">{challenges.length} prompts</span></div>
+  <header class="phead">
+    <div><h1 class="h-page">Pick a question.<br /><span class="accent">Paste it.</span></h1></div>
+    <div><p>Each challenge is one research prompt on open data. Starters run on a laptop in under an hour.</p></div>
+  </header>
+  <div class="row x hatch"></div>
+  <section class="row x">
+    {
+      challenges.length ? (
+        <div data-filter-root>
+          <div class="filters">
+            <input type="search" placeholder="Filter" data-filter-text aria-label="Filter challenges" />
+            <select data-filter="domain" aria-label="Domain">
+              <option value="">All domains</option>
+              {domains.map((d) => <option value={d.slug}>{d.name}</option>)}
+            </select>
+            <div class="seg" role="group" aria-label="Difficulty">
+              <button type="button" data-filter="difficulty" data-value="" aria-pressed="true">Any</button>
+              {difficulties.map((x) => <button type="button" data-filter="difficulty" data-value={x} aria-pressed="false">{x}</button>)}
+            </div>
+            <span class="count"><span data-filter-count>{challenges.length}</span> shown</span>
+          </div>
+          <div class="cells c3" data-items>{challenges.map((c) => <ChallengeCard c={c} />)}</div>
+          <p class="muted" data-filter-empty hidden style="padding:28px var(--cell)">No match.</p>
+        </div>
+      ) : (
+        <EmptyState title="Challenges are coming." text="Propose one by pull request." />
+      )
+    }
+  </section>
+  <section class="row x" id="bounties">
+    <div class="strip"><span class="lbl"><span class="sq" style="background:var(--warn-ink)"></span>Bounties</span><a class="lbl" href={u('bounties/')} style="text-decoration:none">Rules →</a></div>
+    {
+      bountied.length ? (
+        <div class="cells c3">{bountied.map((c) => <ChallengeCard c={c} link />)}</div>
+      ) : (
+        <p class="coming">Bounties coming: <a class="tlink" href={u('bounties/')}>sponsor a challenge →</a></p>
+      )
+    }
+  </section>
+  <div class="row strip"><span class="lbl">Propose one: challenges/&lt;domain&gt;/&lt;id&gt;.md</span><a class="lbl" href={u('api/schema/challenge.schema.json')}>Schema →</a></div>
+</Base>
+<style>
+  .coming { margin: 0; padding: 28px var(--cell); color: var(--ink-2); }
+</style>

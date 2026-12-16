@@ -1,0 +1,107 @@
+# Open datasets for biology. URLs checked over HTTP on 2026-12-11. Biology policy applies: no work that increases the capability of pathogens or toxins.
+- id: uniprot
+  name: UniProt Knowledgebase
+  provider: UniProt Consortium (EMBL-EBI, SIB, PIR)
+  url: https://www.uniprot.org/
+  access: "REST API (https://rest.uniprot.org/), bulk FTP; no account."
+  licence: CC BY 4.0
+  description: "Protein sequences and functional annotation for hundreds of millions of proteins, including Swiss-Prot reviewed entries."
+  tags: [proteins, sequences, annotation]
+- id: alphafold-db
+  name: AlphaFold Protein Structure Database
+  provider: Google DeepMind and EMBL-EBI
+  url: https://alphafold.ebi.ac.uk/
+  access: "REST API (https://alphafold.ebi.ac.uk/api/prediction/<UniProt accession>), bulk downloads; no account."
+  licence: CC-BY-4.0
+  size: more than 200 million predicted structures
+  description: "Predicted 3D structures for nearly all UniProt proteins, with confidence scores. Structure-based function discovery for families of unknown function."
+  tags: [proteins, structure, prediction]
+- id: rcsb-pdb
+  name: Protein Data Bank (RCSB PDB)
+  provider: RCSB PDB / wwPDB
+  url: https://www.rcsb.org/
+  access: "Search and data APIs (https://search.rcsb.org, https://data.rcsb.org), bulk files; no account."
+  licence: see provider terms
+  description: "Experimentally determined 3D structures of proteins, nucleic acids and complexes. Reference for any structural comparison."
+  tags: [proteins, structure, experimental]
+- id: interpro-pfam
+  name: InterPro and Pfam
+  provider: EMBL-EBI
+  url: https://www.ebi.ac.uk/interpro/
+  access: "InterPro REST API (https://www.ebi.ac.uk/interpro/api/), bulk downloads; no account."
+  licence: see provider terms
+  description: "Protein families, domains and sites, including thousands of Pfam 'domains of unknown function' (DUFs) waiting for a functional hypothesis."
+  tags: [protein-families, domains, annotation]
+- id: mgnify
+  name: MGnify microbiome and metagenome analyses
+  provider: EMBL-EBI
+  url: https://www.ebi.ac.uk/metagenomics/
+  access: "REST API (https://www.ebi.ac.uk/metagenomics/api/v1/), assemblies and protein databases for download; no account."
+  licence: see provider terms
+  description: "Analysed metagenomes, assemblies and billions of predicted proteins from environmental and host-associated samples, searchable by biome."
+  tags: [metagenomics, microbiome, environmental]
+- id: ena-nucleotide-archive
+  name: European Nucleotide Archive
+  provider: EMBL-EBI
+  url: https://www.ebi.ac.uk/ena/browser/home
+  access: "Portal API (https://www.ebi.ac.uk/ena/portal/api/) and browser API; FTP and Aspera; no account."
+  licence: see provider terms
+  description: "Raw reads, assemblies and annotated sequences from across the tree of life, mirrored with NCBI and DDBJ."
+  tags: [sequences, reads, genomes]
+- id: ncbi-sra-aws
+  name: NCBI Sequence Read Archive on AWS
+  provider: NCBI; AWS Open Data
+  url: https://registry.opendata.aws/ncbi-sra/
+  access: "Public S3 bucket (no account) and SRA Toolkit; metadata searchable in the cloud."
+  licence: see provider terms
+  description: "Petabytes of raw sequencing reads. Most public runs have never been reanalysed for anything beyond their original purpose."
+  tags: [sequences, reads, metagenomics]
+- id: ensembl
+  name: Ensembl genome annotation
+  provider: EMBL-EBI
+  url: https://www.ensembl.org/
+  access: "REST API (https://rest.ensembl.org/), BioMart, FTP; no account."
+  licence: see provider terms
+  description: "Annotated genomes of vertebrates and model organisms with genes, variants, comparative genomics and regulation."
+  tags: [genomes, annotation, comparative-genomics]
+- id: gtdb-taxonomy
+  name: Genome Taxonomy Database (GTDB)
+  provider: GTDB team, University of Queensland
+  url: https://gtdb.ecogenomic.org/
+  access: "Web browser and file downloads; GTDB-Tk for classification; no account."
+  licence: see provider terms
+  description: "Standardised bacterial and archaeal taxonomy from hundreds of thousands of genomes. Placing new metagenome-assembled genomes."
+  tags: [taxonomy, bacteria, archaea, genomes]
+- id: gbif-occurrences
+  name: GBIF occurrence data
+  provider: Global Biodiversity Information Facility
+  url: https://api.gbif.org/v1/occurrence/search?limit=1
+  access: "Occurrence API (counts and search without account); full downloads with a free account give a citable DOI; Python pygbif."
+  licence: "per record: CC0, CC BY or CC BY-NC (cite GBIF downloads)"
+  size: more than two billion occurrence records
+  description: "Species occurrence records from museums, surveys and citizen science worldwide. Range shifts, phenology and biodiversity change, with heavy sampling biases to correct."
+  tags: [biodiversity, occurrences, ecology]
+- id: inaturalist-open-data
+  name: iNaturalist observations and open photos
+  provider: iNaturalist; AWS Open Data
+  url: https://registry.opendata.aws/inaturalist-open-data/
+  access: "API (https://api.inaturalist.org/v1/), open-data bucket on AWS (no account); research-grade records also flow to GBIF."
+  licence: "per observation and photo (CC0, CC BY, CC BY-NC); see provider terms"
+  description: "Community-identified observations with photos and metadata. Species distributions, phenology, image-based trait discovery."
+  tags: [biodiversity, citizen-science, images]
+- id: xeno-canto
+  name: xeno-canto bird and wildlife sounds
+  provider: Xeno-canto Foundation
+  url: https://xeno-canto.org/explore/api
+  access: "API v3 with a free account key; recordings downloadable individually."
+  licence: "per recording (Creative Commons licences chosen by recordists)"
+  description: "Hundreds of thousands of annotated recordings of birds, frogs, bats and insects. Bioacoustic classification, dialects and call variation."
+  tags: [bioacoustics, birds, audio]
+- id: obis-marine
+  name: Ocean Biodiversity Information System (OBIS)
+  provider: IOC-UNESCO
+  url: https://obis.org/
+  access: "API (https://api.obis.org/v3/), R robis, full exports; no account."
+  licence: see provider terms (per dataset)
+  description: "Marine species occurrence records from surveys worldwide. Marine range shifts, deep-sea biodiversity and sampling gaps."
+  tags: [marine, biodiversity, occurrences]

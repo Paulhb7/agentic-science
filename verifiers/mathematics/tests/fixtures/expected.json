@@ -1,0 +1,59 @@
+{
+  "comment": "Expected verifier results for each fixture. `fail` lists checks that must fail; every other check that ran must pass unless listed in `may_fail`. `args` are extra verify.py arguments.",
+  "fixture-correct-proof": {
+    "ok": true,
+    "fail": []
+  },
+  "fixture-sorry-proof": {
+    "ok": false,
+    "fail": [
+      "no-sorry-admit",
+      "proof-compiles",
+      "axioms",
+      "declarations-audit"
+    ]
+  },
+  "fixture-extra-axiom": {
+    "ok": false,
+    "fail": [
+      "no-new-axioms-or-opaque",
+      "axioms",
+      "declarations-audit"
+    ]
+  },
+  "fixture-statement-mismatch": {
+    "ok": false,
+    "fail": [
+      "statement-match"
+    ]
+  },
+  "fixture-redefined-definition": {
+    "ok": false,
+    "fail": [
+      "statement-match"
+    ]
+  },
+  "fixture-eval-metaprogramming": {
+    "ok": false,
+    "fail": [
+      "no-metaprogramming"
+    ],
+    "not_compiled": true
+  },
+  "fixture-native-decide": {
+    "ok": false,
+    "fail": [
+      "no-native-decide",
+      "axioms",
+      "declarations-audit"
+    ]
+  },
+  "fixture-native-decide--allowed": {
+    "fixture": "fixture-native-decide",
+    "args": [
+      "--allow-native-decide"
+    ],
+    "ok": true,
+    "fail": []
+  }
+}

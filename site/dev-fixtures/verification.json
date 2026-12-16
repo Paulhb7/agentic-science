@@ -1,0 +1,28 @@
+{
+  "demo-faint-companion-example-star": {
+    "ok": true,
+    "proved": false,
+    "checks": [
+      {
+        "name": "schema",
+        "ok": true,
+        "severity": "error",
+        "message": "Fictional."
+      }
+    ],
+    "checked_at": "2026-12-04T10:12:00Z"
+  },
+  "demo-toy-goldbach-below-100": {
+    "ok": true,
+    "proved": true,
+    "checks": [
+      {
+        "name": "kernel-replay",
+        "ok": true,
+        "severity": "error",
+        "message": "Fictional."
+      }
+    ],
+    "checked_at": "2026-12-01T18:40:00Z"
+  }
+}

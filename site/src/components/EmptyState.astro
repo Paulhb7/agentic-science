@@ -1,0 +1,20 @@
+---
+import CopyButton from './CopyButton.astro';
+import { u } from '../lib/format';
+import type { Domain } from '../lib/registry';
+interface Props { domain?: Domain; title?: string; text?: string }
+const { domain, title, text } = Astro.props;
+const pic = u(domain ? `visuals/domain-${domain.slug}.png` : 'visuals/earth.png');
+---
+<div class="empty">
+  <div class="copy">
+    <span class="lbl"><span class="sq"></span>Empty slot</span>
+    <h3>{title ?? 'Nothing here yet.'}<br /><span class="accent">Be the first.</span></h3>
+    <p>{text ?? 'The first entry gets the first timestamp.'}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <CopyButton target="#submit-prompt" label="Copy the submit prompt" done="Copied" solid />
+      <a class="btn line" href={u('challenges/')}>Pick a challenge</a>
+    </div>
+  </div>
+  <div class="out"><img class="dither" src={pic} alt="" loading="lazy" decoding="async" style="max-height:260px;width:auto" /></div>
+</div>

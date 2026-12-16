@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NAME domain definition",
+  "description": "Schema of domains/<slug>.yml. A domain exists only because its YAML file exists; code reads this directory and never hardcodes the list.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "name", "description", "verifier", "sensitive"],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,39}$",
+      "description": "Must equal the file name without .yml. Used in findings/<slug>/ and in the finding's domain field."
+    },
+    "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+    "description": { "type": "string", "minLength": 10, "maxLength": 600 },
+    "icon": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$", "description": "Generic icon keyword for the site." },
+    "verifier": {
+      "type": "string",
+      "pattern": "^(none|[a-z0-9][a-z0-9-]{1,39})$",
+      "description": "'none' (common checks only) or the name of a module: verifiers/<module>/verify.py. 'basic' is the shared reproducibility verifier."
+    },
+    "verifier_timeout_seconds": { "type": "integer", "minimum": 5, "maximum": 7200 },
+    "sensitive": { "type": "boolean", "description": "Sensitive domains carry a policy and keyword review flags; flagged PRs always need a human maintainer." },
+    "policy": { "type": "string", "minLength": 10, "description": "Text shown on submit and enforced by review." },
+    "fields": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,39}$",
+      "description": "Name of the optional domain-specific frontmatter block (defaults to the slug)."
+    },
+    "review_flags": {
+      "type": "array",
+      "description": "Advisory keyword flags. A match never fails a check; it marks the PR as needing human review and blocks any future auto-merge.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "message", "terms"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,59}$" },
+          "message": { "type": "string", "minLength": 10 },
+          "terms": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 2 },
+            "description": "Case-insensitive regular expressions matched against the frontmatter and body."
+          }
+        }
+      }
+    },
+    "verifier_config": { "type": "object", "description": "Free configuration read by the domain verifier." }
+  }
+}

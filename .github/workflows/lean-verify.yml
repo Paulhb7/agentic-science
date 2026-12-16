@@ -1,0 +1,219 @@
+# Mathematics domain: machine-checks the Lean proofs of changed findings/mathematics entries.
+#
+# Security model (see verifiers/mathematics/README.md, "Threat model"):
+# - Triggered by pull_request only (never pull_request_target): no secrets, read-only token.
+# - The verifier itself comes from the base branch ("trusted"); the pull request is checked out
+#   separately and treated as data, so a PR cannot weaken the checks it is judged by.
+# - Network is used only to fetch the pinned toolchain and Mathlib cache (trusted step).
+# - Untrusted Lean elaboration runs in a container with no network, no credentials, a read-only
+#   root file system, read-only toolchain/Mathlib mounts, and CPU, memory, process and time limits.
+# - Results are uploaded as an artifact; this workflow never comments or writes to the repository.
+name: mathematics (Lean verifier)
+
+on:
+  pull_request:
+    paths:
+      - "findings/mathematics/**"
+      - "verifiers/mathematics/**"
+      - ".github/workflows/lean-verify.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CONTAINER_IMAGE: python:3.12-slim-bookworm
+  VERIFY_CACHE: ${{ github.workspace }}/.verify-cache
+
+jobs:
+  lean-verify:
+    name: mathematics / Lean proofs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out the trusted verifier (base branch)
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+
+      - name: Check out the pull request (untrusted data)
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: List changed mathematics findings
+        id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          ids=$(git -C pr diff --name-only --diff-filter=d "$BASE_SHA...$HEAD_SHA" -- findings/mathematics/ \
+            | sed -n -E 's#^findings/mathematics/([a-z0-9][a-z0-9-]{4,79})(\.md|/.*)$#\1#p' | sort -u)
+          found=""
+          for id in $ids; do
+            [ -f "pr/findings/mathematics/$id.md" ] && found="$found $id"
+          done
+          echo "ids=$found" >> "$GITHUB_OUTPUT"
+          echo "Changed mathematics findings:${found:- none}"
+          if [ -f trusted/verifiers/mathematics/verify.py ]; then
+            echo "verifier=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The base branch has no mathematics verifier yet; nothing to check." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Free disk space for the toolchain and Mathlib (~10 GB)
+        if: steps.changed.outputs.ids != '' && steps.changed.outputs.verifier == 'true'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h "$GITHUB_WORKSPACE"
+
+      - uses: actions/setup-python@v5
+        if: steps.changed.outputs.ids != '' && steps.changed.outputs.verifier == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Install elan and verifier dependencies
+        if: steps.changed.outputs.ids != '' && steps.changed.outputs.verifier == 'true'
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python -m pip install --quiet --target "$RUNNER_TEMP/pydeps" "pyyaml>=6"
+          docker pull --quiet "$CONTAINER_IMAGE"
+
+      - name: Fetch the pinned toolchain and Mathlib cache (network; runs no submitted code)
+        if: steps.changed.outputs.ids != '' && steps.changed.outputs.verifier == 'true'
+        env:
+          IDS: ${{ steps.changed.outputs.ids }}
+          PYTHONPATH: ${{ runner.temp }}/pydeps
+        run: |
+          for id in $IDS; do
+            python trusted/verifiers/mathematics/verify.py "pr/findings/mathematics/$id.md" \
+              --prepare-only --slim --cache-dir "$VERIFY_CACHE" --json > "$RUNNER_TEMP/prepare-$id.json" || true
+          done
+          du -sh "$HOME/.elan" "$VERIFY_CACHE" || true
+
+      - name: Verify in an isolated container (no network)
+        if: steps.changed.outputs.ids != '' && steps.changed.outputs.verifier == 'true'
+        env:
+          IDS: ${{ steps.changed.outputs.ids }}
+        run: |
+          mkdir -p results
+          for id in $IDS; do
+            timeout 1800 docker run --rm \
+              --network none \
+              --read-only --tmpfs /tmp:rw,exec,size=4g \
+              --memory 12g --memory-swap 12g --cpus 4 --pids-limit 512 \
+              --cap-drop ALL --security-opt no-new-privileges \
+              --user "$(id -u):$(id -g)" \
+              -e HOME=/tmp -e PYTHONPATH=/pydeps -e PYTHONDONTWRITEBYTECODE=1 \
+              -v "$HOME/.elan:/elan:ro" \
+              -v "$VERIFY_CACHE:/cache:ro" \
+              -v "$RUNNER_TEMP/pydeps:/pydeps:ro" \
+              -v "$GITHUB_WORKSPACE/trusted/verifiers/mathematics:/verifier:ro" \
+              -v "$GITHUB_WORKSPACE/pr/findings/mathematics:/findings:ro" \
+              "$CONTAINER_IMAGE" \
+              python3 /verifier/verify.py "/findings/$id.md" --json --offline --sandbox none \
+                --elan-home /elan --cache-dir /cache --work-dir /tmp --total-timeout 1700 \
+              > "results/$id.json" || true
+            if [ ! -s "results/$id.json" ]; then
+              echo '{"ok": false, "proved": false, "infra_error": true, "checks": [{"name": "container", "ok": false, "message": "the verifier produced no output (killed or timed out)"}]}' > "results/$id.json"
+            fi
+          done
+
+      - name: Summarize
+        if: steps.changed.outputs.ids != '' && steps.changed.outputs.verifier == 'true'
+        run: |
+          python - <<'EOF'
+          import json, os, pathlib, sys
+          rows, failed = [], False
+          for p in sorted(pathlib.Path("results").glob("*.json")):
+              try:
+                  r = json.loads(p.read_text())
+              except ValueError:
+                  r = {"ok": False, "proved": False, "checks": [{"name": "output", "ok": False, "message": "invalid JSON"}]}
+              failed |= not r.get("ok")
+              rows.append(f"### `{p.stem}`: {'proof checked' if r.get('proved') else 'not proved'}\n")
+              if r.get("statement"):
+                  rows.append("Statement checked:\n\n```lean\n" + r["statement"].replace("```", "'''") + "\n```\n")
+              for c in r.get("checks", []):
+                  msg = str(c.get("message", "")).replace("\n", " ").replace("|", "\\|")[:400]
+                  rows.append(f"- {'PASS' if c.get('ok') else 'FAIL'} **{c.get('name')}**: {msg}")
+              rows.append(f"\nTimings (s): `{json.dumps(r.get('timings', {}))}`\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("## Lean verification (mathematics)\n\n" + "\n".join(rows) + "\n")
+          sys.exit(1 if failed else 0)
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.changed.outputs.ids != ''
+        with:
+          name: lean-verify-results
+          path: results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  verifier-self-test:
+    # Runs the fixtures when the verifier itself changes. This executes the pull request's
+    # verifier code: still no secrets, read-only token, and Lean runs in the same container.
+    name: mathematics / verifier self-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Did the verifier change?
+        id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -qE '^(verifiers/mathematics/|\.github/workflows/lean-verify\.yml$)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.changed.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Install elan, dependencies and the default pin
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          python -m pip install --quiet --target "$RUNNER_TEMP/pydeps" "pyyaml>=6"
+          PATH="$HOME/.elan/bin:$PATH" PYTHONPATH="$RUNNER_TEMP/pydeps" python verifiers/mathematics/verify.py \
+            verifiers/mathematics/tests/fixtures/fixture-correct-proof.md --prepare-only --slim --cache-dir "$VERIFY_CACHE"
+          docker pull --quiet "$CONTAINER_IMAGE"
+
+      - name: Scanner unit tests and fixtures (isolated container, no network)
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          timeout 3600 docker run --rm \
+            --network none \
+            --read-only --tmpfs /tmp:rw,exec,size=4g \
+            --memory 12g --memory-swap 12g --cpus 4 --pids-limit 512 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e PYTHONPATH=/pydeps -e PYTHONDONTWRITEBYTECODE=1 \
+            -v "$HOME/.elan:/elan:ro" \
+            -v "$VERIFY_CACHE:/cache:ro" \
+            -v "$RUNNER_TEMP/pydeps:/pydeps:ro" \
+            -v "$GITHUB_WORKSPACE/verifiers/mathematics:/verifier:ro" \
+            "$CONTAINER_IMAGE" \
+            python3 /verifier/tests/test_verifier.py -- --offline --sandbox none \
+              --elan-home /elan --cache-dir /cache --work-dir /tmp

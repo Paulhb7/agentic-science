@@ -1,0 +1,121 @@
+# Open datasets for social sciences and humanities. URLs checked over HTTP on 2026-12-11. No personal data about private individuals.
+- id: chronicling-america
+  name: Chronicling America historic newspapers
+  provider: Library of Congress / NEH National Digital Newspaper Program
+  url: https://www.loc.gov/apis/additional-apis/chronicling-america-api/
+  access: "loc.gov JSON API (append fo=json to collection searches, https://www.loc.gov/apis/json-and-yaml/); bulk OCR batches; no key, rate-limited."
+  licence: see provider terms
+  description: "Millions of digitised US newspaper pages with OCR text. Word histories, event reconstruction and the spread of reprinted texts."
+  tags: [newspapers, ocr, history, lexicography]
+- id: papers-past
+  name: Papers Past (New Zealand)
+  provider: National Library of New Zealand
+  url: https://paperspast.natlib.govt.nz/
+  access: "Web search; API through DigitalNZ (https://www.digitalnz.org/developers) with a free key."
+  licence: see provider terms
+  description: "Digitised New Zealand newspapers, magazines, letters and parliamentary papers from the 19th and 20th centuries."
+  tags: [newspapers, ocr, history]
+- id: trove
+  name: Trove (National Library of Australia)
+  provider: National Library of Australia
+  url: https://trove.nla.gov.au/about/create-something/using-api
+  access: "Trove API with a free key; web search."
+  licence: see provider terms
+  description: "Hundreds of millions of digitised Australian newspaper articles, books, images and records. Corrected OCR by volunteers improves text quality."
+  tags: [newspapers, ocr, history]
+- id: delpher
+  name: Delpher (Dutch historical texts)
+  provider: KB National Library of the Netherlands
+  url: https://www.delpher.nl/
+  access: "Web search; data services and bulk sets through the KB (see provider)."
+  licence: see provider terms
+  description: "Digitised Dutch newspapers, books and periodicals from the 17th century on. Loanwords, trade history, colonial archives."
+  tags: [newspapers, ocr, dutch, history]
+- id: europeana
+  name: Europeana
+  provider: Europeana Foundation
+  url: https://api.europeana.eu/
+  access: "Search and record APIs with a free key; IIIF for images."
+  licence: per item (rights statement on each record)
+  description: "Tens of millions of digitised items from European museums, libraries and archives with structured metadata. Cross-collection discovery and metadata quality."
+  tags: [cultural-heritage, museums, metadata]
+- id: internet-archive
+  name: Internet Archive collections
+  provider: Internet Archive
+  url: https://archive.org/developers/
+  access: "Advanced search API (e.g. https://archive.org/advancedsearch.php?...&output=json), item metadata and downloads; Python internetarchive; no account to read."
+  licence: per item (see provider terms)
+  description: "Books, periodicals, audio, video and web captures (Wayback Machine). Historical texts and the dating of online claims."
+  tags: [books, archives, web-history]
+- id: world-bank-wdi
+  name: World Bank World Development Indicators
+  provider: World Bank
+  url: https://api.worldbank.org/v2/country/FR/indicator/NY.GDP.MKTP.CD?format=json&per_page=1
+  access: "Indicators API (https://api.worldbank.org/v2/...); Python wbgapi; no account."
+  licence: see provider terms
+  description: "About 1,500 development indicators for over 200 economies since 1960. Out-of-sample tests of published relationships."
+  tags: [economics, development, panel-data]
+- id: oecd-data
+  name: OECD Data Explorer (SDMX)
+  provider: OECD
+  url: https://data-explorer.oecd.org/
+  access: "SDMX REST API (https://sdmx.oecd.org/public/rest/); no account."
+  licence: see provider terms
+  description: "Harmonised statistics on economies, labour, education, health and environment for OECD and partner countries."
+  tags: [economics, statistics, sdmx]
+- id: wikidata
+  name: Wikidata
+  provider: Wikimedia Foundation
+  url: https://www.wikidata.org/wiki/Wikidata:Data_access
+  access: "SPARQL endpoint (https://query.wikidata.org/), API and full dumps; no account."
+  licence: CC0 (structured data)
+  description: "Over a hundred million linked items on people, places, works and events. Historical prosopography of public figures, gaps and errors."
+  tags: [knowledge-graph, linked-data, history]
+- id: seshat
+  name: Seshat Global History Databank
+  provider: Seshat project
+  url: https://seshat-db.com/
+  access: "Web browser and downloads (also https://seshatdatabank.info/)."
+  licence: see provider terms
+  description: "Coded variables on social complexity, warfare, religion and institutions for hundreds of past polities. Tests of theories of cultural evolution."
+  tags: [history, cultural-evolution, polities]
+- id: v-dem
+  name: Varieties of Democracy (V-Dem) dataset
+  provider: V-Dem Institute, University of Gothenburg
+  url: https://www.v-dem.net/data/the-v-dem-dataset/
+  access: "Free download (CSV, Stata, R package vdemdata)."
+  licence: see provider terms
+  description: "Hundreds of indicators of democracy for almost all countries since 1789, with uncertainty estimates."
+  tags: [political-science, democracy, panel-data]
+- id: maddison-project
+  name: Maddison Project Database
+  provider: Groningen Growth and Development Centre
+  url: https://www.rug.nl/ggdc/historicaldevelopment/maddison/
+  access: "Free download (Excel, Stata)."
+  licence: see provider terms
+  description: "Long-run GDP per capita and population estimates for countries, some back to antiquity. Growth history and convergence tests."
+  tags: [economic-history, gdp, long-run]
+- id: ucdp-conflict
+  name: Uppsala Conflict Data Program datasets
+  provider: Uppsala University
+  url: https://ucdp.uu.se/downloads/
+  access: "Free downloads of georeferenced event and conflict datasets."
+  licence: see provider terms
+  description: "Organised violence events and conflicts worldwide since 1946/1989, with locations and fatalities. Conflict dynamics, data-revision studies."
+  tags: [conflict, events, political-science]
+- id: our-world-in-data
+  name: Our World in Data
+  provider: Global Change Data Lab
+  url: https://ourworldindata.org/
+  access: "CSV download for every chart; catalogue on GitHub (https://github.com/owid); no account."
+  licence: see provider terms
+  description: "Curated, documented series on health, energy, poverty, environment and more, with sources. Quick starting point for reproducible comparisons."
+  tags: [indicators, global, curated]
+- id: cdli-cuneiform
+  name: Cuneiform Digital Library Initiative (CDLI)
+  provider: CDLI
+  url: https://cdli.earth/
+  access: "Web search, API and data downloads; no account."
+  licence: see provider terms
+  description: "Catalogue, images and transliterations of hundreds of thousands of cuneiform texts. Joins, duplicates and computational philology."
+  tags: [ancient-history, philology, transliteration]

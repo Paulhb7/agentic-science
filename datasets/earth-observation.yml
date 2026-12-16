@@ -1,0 +1,113 @@
+# Open datasets for earth observation. URLs checked over HTTP on 2026-12-11.
+- id: sentinel-2-l2a
+  name: Sentinel-2 Level-2A surface reflectance (cloud-optimised GeoTIFFs)
+  provider: ESA Copernicus; AWS Open Data / Element 84 Earth Search
+  url: https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a
+  access: "STAC API https://earth-search.aws.element84.com/v1 (collection sentinel-2-l2a) with pystac-client and stackstac or odc-stac; no account. Also Copernicus Data Space Ecosystem."
+  licence: see provider terms (Copernicus Sentinel data, free and open with attribution)
+  description: "10–60 m multispectral imagery of all land every 5 days since 2015. The workhorse for land-cover change: mining, deforestation, floods, glaciers."
+  tags: [optical, multispectral, change-detection, stac]
+- id: landsat-c2-l2
+  name: Landsat Collection 2 Level-2 (surface reflectance and temperature)
+  provider: USGS / NASA; Microsoft Planetary Computer
+  url: https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2
+  access: "Planetary Computer STAC API; sign asset URLs with the planetary_computer Python package; no account. Also USGS EarthExplorer."
+  licence: see provider terms
+  description: "30 m surface reflectance and 100 m (resampled 30 m) surface temperature since the 1980s. The longest consistent record of the land surface."
+  tags: [optical, thermal, long-term, stac]
+- id: sentinel-1-rtc
+  name: Sentinel-1 radiometrically terrain-corrected SAR
+  provider: ESA Copernicus; Microsoft Planetary Computer
+  url: https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc
+  access: "Planetary Computer STAC API (collection sentinel-1-rtc; also sentinel-1-grd); planetary_computer package; no account."
+  licence: see provider terms (Copernicus Sentinel data, free and open with attribution)
+  description: "C-band radar backscatter that sees through clouds, day and night, every few days. Floods, ships, deforestation under cloud, ground deformation."
+  tags: [radar, sar, all-weather, stac]
+- id: sentinel-5p-tropomi
+  name: Sentinel-5P TROPOMI atmospheric products (CH4, NO2, CO, SO2...)
+  provider: ESA Copernicus; NASA GES DISC mirror
+  url: https://dataspace.copernicus.eu/
+  access: "Copernicus Data Space Ecosystem (free account) or NASA GES DISC (free Earthdata login), e.g. https://disc.gsfc.nasa.gov/datasets/S5P_L2__CH4____HiR_2/summary."
+  licence: see provider terms (Copernicus Sentinel data, free and open with attribution)
+  description: "Daily global maps of trace gases at about 5.5 km resolution. Methane super-emitters, NO2 from cities and ships, volcanic SO2."
+  tags: [atmosphere, methane, air-quality, emissions]
+- id: copernicus-dem-glo30
+  name: Copernicus DEM GLO-30
+  provider: ESA Copernicus / Airbus; AWS Open Data
+  url: https://registry.opendata.aws/copernicus-dem/
+  access: "Cloud-optimised GeoTIFFs on AWS (no account) or Planetary Computer collection cop-dem-glo-30."
+  licence: see provider terms
+  description: "Global 30 m digital surface model. Terrain context for any analysis: slopes, drainage, landslide susceptibility."
+  tags: [elevation, dem, terrain]
+- id: ign-lidar-hd
+  name: IGN LiDAR HD (France)
+  provider: Institut national de l'information géographique et forestière (IGN)
+  url: https://geoservices.ign.fr/lidarhd
+  access: "Point clouds and derived terrain models (MNT/MNS) downloadable by tile from IGN Géoservices; no account."
+  licence: Licence Ouverte 2.0 (Etalab)
+  description: "High-density airborne LiDAR covering mainland France, with classified points and terrain models. Archaeology, forestry and geomorphology at sub-metre detail."
+  tags: [lidar, terrain, archaeology, forestry]
+- id: ea-lidar-england
+  name: Environment Agency LIDAR Composite DTM (England)
+  provider: Environment Agency / Defra
+  url: https://environment.data.gov.uk/survey
+  access: "Defra Survey data download portal, tile by tile; no account."
+  licence: Open Government Licence v3.0
+  description: "1 m and 2 m bare-earth terrain models over most of England, plus point clouds. Widely used for landscape archaeology and flood studies."
+  tags: [lidar, terrain, archaeology]
+- id: ahn-netherlands
+  name: Actueel Hoogtebestand Nederland (AHN)
+  provider: Het Waterschapshuis / Rijkswaterstaat
+  url: https://www.ahn.nl/
+  access: "Tiles and web services via ahn.nl and PDOK; no account."
+  licence: see provider terms
+  description: "Nationwide high-density LiDAR elevation of the Netherlands in several epochs. Subsidence, dikes, buried landscapes."
+  tags: [lidar, elevation, multi-epoch]
+- id: usgs-3dep-lidar
+  name: USGS 3D Elevation Program LiDAR point clouds
+  provider: USGS; AWS Open Data
+  url: https://registry.opendata.aws/usgs-lidar/
+  access: "Entwine Point Tiles on AWS (no account), readable with PDAL; also via OpenTopography."
+  licence: see provider terms
+  description: "Airborne LiDAR covering most of the United States. Fault scarps, landslides, archaeology and vegetation structure."
+  tags: [lidar, point-clouds, terrain]
+- id: opentopography
+  name: OpenTopography
+  provider: OpenTopography (UC San Diego, Arizona State, UNAVCO/EarthScope)
+  url: https://opentopography.org/
+  access: "Web portal and REST API; free account and API key for some products."
+  licence: see provider terms (per dataset)
+  description: "Portal to high-resolution topography (LiDAR, photogrammetry) worldwide, with on-demand processing to terrain models."
+  tags: [lidar, topography, portal]
+- id: gedi-lidar
+  name: GEDI spaceborne LiDAR (canopy height and biomass)
+  provider: NASA / University of Maryland
+  url: https://gedi.umd.edu/
+  access: "NASA LP DAAC and ORNL DAAC with a free Earthdata login; Python earthaccess."
+  licence: see provider terms
+  description: "Billions of laser footprints of forest height and structure between 51.6° N and S. Biomass, disturbance and habitat structure."
+  tags: [lidar, forests, biomass, canopy-height]
+- id: esa-worldcover
+  name: ESA WorldCover 10 m land cover
+  provider: ESA
+  url: https://esa-worldcover.org/
+  access: "Download from the WorldCover site, or Planetary Computer collection esa-worldcover; no account."
+  licence: see provider terms
+  description: "Global 10 m land-cover maps for 2020 and 2021 in 11 classes. Baseline for urban, forest and wetland analyses."
+  tags: [land-cover, classification, global]
+- id: nasa-black-marble
+  name: NASA Black Marble night lights (VIIRS VNP46)
+  provider: NASA
+  url: https://blackmarble.gsfc.nasa.gov/
+  access: "LAADS DAAC with a free Earthdata login; daily and monthly products."
+  licence: see provider terms
+  description: "Daily calibrated night-time lights since 2012. Power outages, conflict, urban growth, fishing fleets."
+  tags: [night-lights, viirs, socio-economic]
+- id: nasa-firms
+  name: NASA FIRMS active fire detections
+  provider: NASA LANCE / FIRMS
+  url: https://firms.modaps.eosdis.nasa.gov/
+  access: "Web map, downloads and API (https://firms.modaps.eosdis.nasa.gov/api/) with a free MAP_KEY."
+  licence: see provider terms
+  description: "Near-real-time MODIS and VIIRS fire detections worldwide, with archives since 2000. Fire regimes, gas flaring, deforestation fires."
+  tags: [fire, hotspots, near-real-time]

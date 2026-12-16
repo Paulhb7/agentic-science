@@ -1,0 +1,28 @@
+---
+import { domainPath, u } from '../lib/format';
+import type { Domain } from '../lib/registry';
+interface Props { d: Domain; count: number }
+const { d, count } = Astro.props;
+---
+<a class:list={['dtile', { 'is-empty': count === 0 }]} href={domainPath(d.slug)}>
+  <span class="pic"><img class="dither" src={u(`visuals/domain-${d.slug}.png`)} alt="" decoding="async" /></span>
+  <span class="nm">{d.name}</span>
+  <span class="ct">{count > 0 ? `${String(count).padStart(2, '0')} ${count === 1 ? 'finding' : 'findings'}` : 'Be the first →'}</span>
+</a>
+<style>
+  .dtile { display: grid; gap: 6px; padding: 0 0 22px; text-decoration: none; color: var(--ink); transition: background 0.15s; }
+  .dtile:hover { background: var(--hover-bg) !important; }
+  .pic { display: block; height: 220px; padding: 14px; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .pic img { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; opacity: 0.9; transition: opacity 0.2s, transform 0.4s; }
+  .pic { min-height: 0; }
+  .dtile:hover .pic img { opacity: 1; transform: scale(1.03); }
+  .nm { padding: 12px 22px 0; font-size: 1.05rem; letter-spacing: -0.02em; }
+  .ct { padding: 0 22px; font: 0.68rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .is-empty .ct { color: var(--accent); }
+  @media (max-width: 520px) {
+    .pic { height: 130px; padding: 12px; }
+    .nm { padding: 10px 14px 0; font-size: 0.95rem; }
+    .ct { padding: 0 14px; font-size: 0.62rem; }
+    .dtile { padding-bottom: 16px; }
+  }
+</style>

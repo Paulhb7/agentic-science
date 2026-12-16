@@ -1,0 +1,100 @@
+# Mirrors the registry's data exports (Parquet files and registry.sqlite from the site build) to a
+# Hugging Face dataset repository, after each successful Site build of main.
+#
+# OFF until a maintainer sets the repository variable HF_MIRROR to "true", the variable HF_DATASET
+# (for example NAME/findings; the dataset repo must already exist) and the secret HF_TOKEN (a
+# write token scoped to that repo). It never runs for pull requests, does not check out any code,
+# and only reads the artifact produced by the main-branch Site run. See docs/DEPLOY.md.
+name: Hugging Face mirror
+
+on:
+  workflow_run:
+    workflows: [Site]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: hf-mirror
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    if: >-
+      vars.HF_MIRROR == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true  # no exports yet: nothing to mirror
+        with:
+          name: registry-exports
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: exports
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Upload to the Hugging Face dataset
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_DATASET: ${{ vars.HF_DATASET }}
+          SOURCE_REPO: ${{ github.server_url }}/${{ github.repository }}
+          SOURCE_COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          uv run --no-project --with "huggingface_hub>=0.25" python - <<'PY'
+          import os, re, sys
+          from pathlib import Path
+          from huggingface_hub import CommitOperationAdd, HfApi
+
+          repo = os.environ.get("HF_DATASET", "")
+          if not re.fullmatch(r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+", repo):
+              sys.exit("Set the repository variable HF_DATASET to owner/name.")
+          if not os.environ.get("HF_TOKEN"):
+              sys.exit("The secret HF_TOKEN is not set.")
+          base = Path("exports")
+          files = sorted(p for p in base.rglob("*") if p.suffix in (".parquet", ".sqlite")) if base.is_dir() else []
+          if not files:
+              print("No Parquet or SQLite exports in this build; nothing to mirror.")
+              sys.exit(0)
+
+          source, commit = os.environ["SOURCE_REPO"], os.environ["SOURCE_COMMIT"]
+          listing = "\n".join(f"- `data/{p.relative_to(base).as_posix()}`" for p in files)
+          card = f"""---
+          license: cc-by-4.0
+          pretty_name: NAME registry of discoveries made with AI agents
+          tags:
+          - science
+          - ai-agents
+          - open-science
+          ---
+
+          # NAME findings (read-only mirror)
+
+          Findings, follow-ups and review states from the NAME registry, the open registry of
+          discoveries made with AI agents. The source of truth is the Git repository
+          {source}; this dataset is regenerated automatically from commit `{commit}`.
+
+          Every entry is a candidate until independently confirmed. Content is licensed CC BY 4.0;
+          cite each finding's authors and the NAME finding id. Linked third-party data keeps its own
+          licence.
+
+          ## Files
+
+          {listing}
+          """
+
+          ops = [CommitOperationAdd(path_in_repo=f"data/{p.relative_to(base).as_posix()}", path_or_fileobj=str(p))
+                 for p in files]
+          ops.append(CommitOperationAdd(path_in_repo="README.md", path_or_fileobj=card.encode()))
+          HfApi(token=os.environ["HF_TOKEN"]).create_commit(
+              repo_id=repo, repo_type="dataset", operations=ops,
+              commit_message=f"Mirror NAME registry at {commit[:12]}")
+          print(f"Mirrored {len(files)} file(s) to https://huggingface.co/datasets/{repo}")
+          PY

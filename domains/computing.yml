@@ -1,0 +1,31 @@
+slug: computing
+name: Computing
+description: >-
+  Algorithms, complexity results with code, software bugs, performance records, formal
+  methods and security research.
+icon: chip
+verifier: basic
+verifier_timeout_seconds: 60
+sensitive: true
+fields: computing
+policy: >-
+  Security findings are accepted only after coordinated disclosure: a CVE identifier or a
+  public vendor fix must exist, and the entry must link it. No working exploits, weaponised
+  proof-of-concept code or instructions that would let someone attack unpatched systems.
+  Describe the class of flaw, the affected versions and the fix.
+review_flags:
+  - id: security-disclosure
+    message: >-
+      Mentions an exploit or vulnerability. A maintainer must confirm that disclosure is
+      public (CVE or vendor fix linked) and that no working exploit is included.
+    terms:
+      - '\b(zero|0)[- ]day\b'
+      - '\b(working|weaponi[sz]ed|functional)\s+exploits?\b'
+      - '\bexploit\s+(code|chain|script|payload)s?\b'
+      - '\bproof[- ]of[- ]concept\s+exploits?\b'
+      - '\bshellcode\b'
+      - '\b(undisclosed|unpatched|unreported)\s+(vulnerabilit|flaw|bug)\w*'
+      - '\bremote\s+code\s+execution\b'
+      - '\bprivilege\s+escalation\b'
+      - '\bsandbox\s+escape\b'
+      - '\bauthentication\s+bypass\b'

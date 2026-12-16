@@ -1,0 +1,89 @@
+# Open datasets for physics. URLs checked over HTTP on 2026-12-11.
+- id: cern-open-data-cms
+  name: CMS open data (CERN Open Data portal)
+  provider: CERN / CMS Collaboration
+  url: https://opendata.cern.ch/record/545
+  access: "Direct HTTP downloads (e.g. record 545 CSV files, record 12341 NanoAOD-like ROOT file); uproot in Python; no account."
+  licence: CC0-1.0 (record 545; check each record)
+  description: "Collision data and simulation released by CMS, from small CSV teaching samples to full AOD datasets. Re-analyses, bump hunts and method tests."
+  tags: [particle-physics, lhc, collisions]
+- id: atlas-open-data
+  name: ATLAS Open Data
+  provider: CERN / ATLAS Collaboration
+  url: https://opendata.atlas.cern/
+  access: "Downloads and notebooks from the ATLAS Open Data site; no account."
+  licence: see provider terms
+  description: "13 TeV collision data and simulation released for education and research, with ready-made analysis examples."
+  tags: [particle-physics, lhc, collisions]
+- id: cern-open-data-portal
+  name: CERN Open Data portal (all experiments)
+  provider: CERN
+  url: https://opendata.cern.ch/search?experiment=LHCb
+  access: "Search by experiment (ALICE, ATLAS, CMS, LHCb, OPERA...), HTTP and XRootD downloads; no account."
+  licence: see provider terms (per record)
+  description: "Petabytes of collision data, simulation and software from LHC and other experiments, with documentation for reuse."
+  tags: [particle-physics, open-data]
+- id: gwosc-strain
+  name: GWOSC strain data (LIGO, Virgo, KAGRA)
+  provider: Gravitational Wave Open Science Center
+  url: https://gwosc.org/data/
+  access: "Bulk strain at 4 and 16 kHz by run; Python gwpy (TimeSeries.fetch_open_data) and gwosc; no account."
+  licence: see provider terms
+  description: "Calibrated detector strain for observing runs O1–O3 and O4 segments as released, with data-quality flags. Matched-filter searches, glitch studies, tests of GR."
+  tags: [gravitational-waves, time-series, ligo]
+- id: gwtc-catalog
+  name: Gravitational-wave transient catalogs (GWTC) event API
+  provider: Gravitational Wave Open Science Center
+  url: https://gwosc.org/eventapi/html/GWTC/
+  access: "Event API in HTML and JSON (https://gwosc.org/eventapi/json/allevents/); no account."
+  licence: see provider terms
+  description: "Parameters and posterior samples for all published compact-binary mergers. Population studies and comparison with independent catalogs."
+  tags: [gravitational-waves, black-holes, catalog]
+- id: gravity-spy
+  name: Gravity Spy glitch classifications (O1–O3b)
+  provider: Gravity Spy collaboration (Zooniverse and LIGO)
+  url: https://zenodo.org/records/5649212
+  access: "Zenodo record download; no account."
+  licence: cc-by-4.0
+  description: "Machine-learning and volunteer classifications of LIGO glitches from O1 to O3b into morphological classes, with GPS times and confidences. New glitch families and classifier audits."
+  tags: [gravitational-waves, glitches, citizen-science]
+- id: nist-atomic-spectra
+  name: NIST Atomic Spectra Database
+  provider: NIST
+  url: https://physics.nist.gov/asd
+  access: "Web forms for lines and levels with CSV/ASCII output; no account."
+  licence: see provider terms
+  description: "Critically evaluated atomic energy levels, wavelengths and transition probabilities. Line identification in astrophysical and laboratory spectra."
+  tags: [atomic-physics, spectroscopy, reference-data]
+- id: nist-codata
+  name: CODATA fundamental physical constants (NIST)
+  provider: NIST
+  url: https://physics.nist.gov/cuu/Constants/
+  access: "Web tables and ASCII files of all adjustments; no account."
+  licence: see provider terms
+  description: "Recommended values of the fundamental constants and their history across adjustments. Consistency and tension studies."
+  tags: [metrology, constants, reference-data]
+- id: hepdata
+  name: HEPData
+  provider: Durham University / IPPP
+  url: https://www.hepdata.net/
+  access: "Web search and JSON/YAML/ROOT downloads per record; no account."
+  licence: see provider terms
+  description: "Numerical results behind tables and figures of thousands of particle-physics papers. Global fits, re-interpretation and consistency checks."
+  tags: [particle-physics, published-results, reinterpretation]
+- id: pdg-api
+  name: Particle Data Group API
+  provider: Particle Data Group (LBNL)
+  url: https://pdgapi.lbl.gov/
+  access: "REST API and Python package pdg; no account."
+  licence: see provider terms
+  description: "Machine-readable Review of Particle Physics values: masses, widths, branching fractions and their history."
+  tags: [particle-physics, reference-data]
+- id: auger-open-data
+  name: Pierre Auger Observatory open data
+  provider: Pierre Auger Collaboration
+  url: https://opendata.auger.org/
+  access: "Downloads and notebooks from the open data portal; no account."
+  licence: see provider terms
+  description: "A public fraction of the observatory's cosmic-ray events with reconstructed energies and arrival directions. Anisotropy searches and analysis reproductions."
+  tags: [cosmic-rays, astroparticle]

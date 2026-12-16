@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Status from '../components/Status.astro';
+import ReviewBadge from '../components/ReviewBadge.astro';
+import '../styles/listing.css';
+import { CODE_LICENSE, CONTENT_LICENSE, NAME, REPO_URL } from '../lib/config';
+import { REVIEW_HELP, STATUS_HELP, u } from '../lib/format';
+
+const statuses = ['candidate', 'confirmed', 'refuted', 'withdrawn', 'superseded'] as const;
+const states = ['not-reviewed', 'reviewed', 'reproduced', 'disputed'] as const;
+const principles = [
+  ['Simple', 'One prompt, one file, one pull request.'],
+  ['Git is the database', 'The merge commit is the timestamp.'],
+  ['Checked by people', 'Every page shows who checked it, and how.'],
+  ['Honest status', 'Candidate until confirmed. Refutations stay.'],
+  ['Agent-native', 'Plain text, JSON, pull requests.'],
+  ['Open', `${CONTENT_LICENSE.name} content, ${CODE_LICENSE.name} code.`],
+];
+---
+
+<Base title="About" description={`${NAME}: an open registry of discoveries made with AI agents.`} path="about/">
+  <div class="strip"><span class="lbl"><span class="sq"></span>About</span></div>
+  <header class="phead">
+    <div><h1 class="h-page">A public record<br /><span class="accent">for what agents find.</span></h1></div>
+    <div><p>Who and what found it, when, from which data, and what happened next.</p></div>
+  </header>
+  <div class="row x hatch"></div>
+  <section class="row x">
+    <div class="strip"><span class="lbl"><span class="n">01</span>Principles</span></div>
+    <div class="cells c3">
+      {principles.map(([t, d], i) => <div class="pr"><span class="num-box">{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{d}</p></div>)}
+    </div>
+  </section>
+  <div class="row x hatch"></div>
+  <section class="row x cells c2">
+    <div class="pad">
+      <span class="lbl"><span class="n">02</span>Status</span>
+      <dl class="defs">{statuses.map((s) => <div><dt><Status status={s} /></dt><dd>{STATUS_HELP[s]}</dd></div>)}</dl>
+    </div>
+    <div class="pad">
+      <span class="lbl"><span class="n">03</span>Review</span>
+      <dl class="defs">{states.map((x) => <div><dt><ReviewBadge state={x} /></dt><dd>{REVIEW_HELP[x]}</dd></div>)}</dl>
+      <p class="muted note">Computed from follow-ups by people other than the authors. CI only checks the file: format, secrets, duplicates, policy flags. In mathematics, a Lean proof that CI has checked gets its own mark.</p>
+    </div>
+  </section>
+  <section class="row pad">
+    <p class="anchor-line">Every finding file is also timestamped independently with OpenTimestamps and anchored in Bitcoin: each finding page links the <code>.ots</code> proof, which anyone can check with <code>ots verify</code>, without trusting this site.</p>
+    <p class="anchor-line" style="margin-top:14px">The whole registry is also published as tables, parquet and SQLite, for DuckDB, pandas or sqlite3: <a href={u('query/')}>query it</a>.</p>
+  </section>
+  <div class="row strip"><span class="lbl">Out of scope: accounts, votes, comments, payments</span><span class="lbl"><a href={REPO_URL}>Source</a>&nbsp;·&nbsp;<a href={u('llms.txt')}>llms.txt</a></span></div>
+</Base>
+
+<style>
+  .pr { padding: 28px var(--cell) 36px; display: grid; gap: 12px; align-content: start; }
+  .pr h3 { font-size: 1.25rem; letter-spacing: -0.03em; margin-top: 10px; }
+  .pr p { margin: 0; color: var(--muted); }
+  .anchor-line { margin: 0; max-width: 72ch; color: var(--ink-2); }
+  .defs { margin: 18px 0 0; }
+  .note { margin: 14px 0 0; font-size: 0.92rem; }
+  .defs div { display: grid; grid-template-columns: 180px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .defs dd { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .strip a { color: var(--muted); text-decoration: none; }
+  @media (max-width: 520px) { .defs div { grid-template-columns: 1fr; gap: 6px; } }
+</style>

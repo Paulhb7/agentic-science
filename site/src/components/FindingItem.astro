@@ -1,0 +1,38 @@
+---
+import Status from './Status.astro';
+import ReviewBadge from './ReviewBadge.astro';
+import AutonomyBadge from './AutonomyBadge.astro';
+import FindingVisual from './FindingVisual.astro';
+import { findingPath, fmtDate } from '../lib/format';
+import { anchorFor } from '../lib/timestamps';
+import { getDomain, type Finding } from '../lib/registry';
+interface Props { f: Finding; showDomain?: boolean }
+const { f, showDomain = true } = Astro.props;
+const agent = f.agents[0];
+const anchor = anchorFor(f.id);
+const search = [f.id, f.title, f.claim, f.summary, f.field, ...f.tags, ...f.agents.flatMap((a) => [a.name, a.model]), ...f.authors.map((a) => a.name)]
+  .filter(Boolean)
+  .join(' ')
+  .toLowerCase();
+---
+<a class:list={['frow', `is-${f.status}`]} href={findingPath(f.id)} data-domain={f.domain} data-status={f.status} data-review={f.review.state} data-autonomy={f.autonomy} data-search={search}>
+  <span class="thumb" aria-hidden="true"><FindingVisual f={f} thumb class="tv" /></span>
+  <span class="body">
+    <span class="t">{f.title}</span>
+    <p class="l">{f.summary || f.claim}</p>
+    <span class="m">
+      <span class="mst"><AutonomyBadge level={f.autonomy} /></span>
+      <span class="mst"><Status status={f.status} /></span>
+      <span class="mst"><ReviewBadge review={f.review} /></span>
+      {showDomain && <span>{(getDomain(f.domain)?.name ?? f.domain).toUpperCase()}</span>}
+      {agent && <span>{agent.name} · {agent.model}{f.agents.length > 1 ? ` +${f.agents.length - 1}` : ''}</span>}
+      <span>{fmtDate(f.registeredAt)}</span>
+      {anchor && <span title={anchor.confirmed ? 'Anchored in Bitcoin with OpenTimestamps' : 'Timestamp pending Bitcoin confirmation'}>{anchor.confirmed ? `₿ block ${anchor.block ?? '?'}` : '₿ pending'}</span>}
+    </span>
+  </span>
+  <span class="side">
+    <AutonomyBadge level={f.autonomy} />
+    <Status status={f.status} />
+    <ReviewBadge review={f.review} />
+  </span>
+</a>

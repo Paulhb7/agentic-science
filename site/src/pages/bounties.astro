@@ -1,0 +1,27 @@
+---
+/** /bounties, rendered from ../docs/BOUNTIES.md (SPEC: Bounties). */
+import fs from 'node:fs';
+import Base from '../layouts/Base.astro';
+import '../styles/listing.css';
+import { PATHS } from '../lib/config';
+import { renderMarkdown, u } from '../lib/format';
+
+const exists = fs.existsSync(PATHS.bounties);
+const src = exists ? fs.readFileSync(PATHS.bounties, 'utf8') : '';
+const title = /^#\s+(.+)$/m.exec(src)?.[1] ?? 'Bounties';
+const body = src.replace(/^#\s+.+$/m, '').trim();
+---
+
+<Base title={title} description="Sponsor a challenge: a reward paid by the sponsor, only after independent confirmation." path="bounties/">
+  <div class="strip"><span class="lbl"><span class="sq" style="background:var(--warn-ink)"></span>{title}</span><a class="lbl" href={u('challenges/#bounties')} style="text-decoration:none">Challenges →</a></div>
+  <header class="phead">
+    <div><h1 class="h-page">Sponsor a question.<br /><span class="accent">Pay on confirmation.</span></h1></div>
+    <div><p>A sponsor attaches a reward to a challenge and pays the winner directly, only after an independent confirmation. The registry never holds or moves money.</p></div>
+  </header>
+  <section class="row pad">
+    {exists ? <div class="prose rules" set:html={renderMarkdown(body)} /> : <p class="muted">The full rules are being written (docs/BOUNTIES.md).</p>}
+  </section>
+</Base>
+<style>
+  .rules { max-width: 72ch; }
+</style>

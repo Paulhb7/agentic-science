@@ -1,0 +1,18 @@
+# Dev fixture (fictional). The repository's datasets/<domain>.yml takes over when it exists.
+- id: demo-imaginary-sky-survey
+  name: Imaginary Sky Survey DR0 (fictional)
+  provider: Example Observatory (fictional)
+  url: https://example.org/imaginary-sky-survey
+  access: "Fictional TAP endpoint; for site development only."
+  licence: CC0-1.0
+  size: 2 GB
+  description: Made-up positions, proper motions and photometry for a toy patch of sky, used to develop the site.
+  tags: [demo, astrometry]
+- id: demo-toy-proper-motions
+  name: Toy Proper Motion Catalogue (fictional)
+  provider: Example Labs (fictional)
+  url: https://example.org/toy-pm
+  access: "Download a CSV (fictional)."
+  licence: CC-BY-4.0
+  description: A fictional catalogue of proper motions for demo cross-matches.
+  tags: [demo]
